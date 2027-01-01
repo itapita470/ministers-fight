@@ -53,7 +53,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798834000';
+</style></head><body><script>var GAME_VERSION='1798835000';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -200,6 +200,12 @@ function refreshCards(){
 }
 (function(){
  var el=document.getElementById('cards');
+/* fixed special-move type per minister: slam=knocked flat in the ring, fence=launched to the fence,
+   out=launched out of the ring, then climbs back in over the ropes */
+var SPECIAL_TYPE={'ביבי נתניהו':'slam','אריה דרעי':'slam','משה גפני':'slam','מנסור עבאס':'slam','איימן עודה':'slam','טלי גוטליב':'slam',
+'איתמר בן גביר':'fence','בצלאל סמוטריץ׳':'fence','ישראל כץ':'fence','מירי רגב':'fence','גדעון סער':'fence','אחמד טיבי':'fence',
+'גדי אייזנקוט':'out','יאיר לפיד':'out','נפתלי בנט':'out','בני גנץ':'out','אביגדור ליברמן':'out','יאיר גולן':'out'};
+var SPECIAL_LABEL={slam:'מיוחד: מפיל לרצפה',fence:'מיוחד: מעיף לגדר',out:'מיוחד: מעיף החוצה'};
  MINISTERS.forEach(function(m,i){var d=document.createElement('div');d.className='card';
   d.innerHTML='<div class="pickBadge"></div><img src="'+m.photo+'" alt="'+m.name+'"><b>'+m.name+'</b><div style="color:#fde68a;font-size:11px">'+(m.role||'')+' · רמה '+(m.level||1)+'</div><div>כוח '+m.power+' · מהירות '+m.speed+' · חיים '+(m.hp||100)+'</div>';
   d.onclick=function(){if(pickTarget==='mine')chosen=i;else chosenBot=i;refreshCards()};
@@ -521,7 +527,7 @@ function flashHit(f){try{f.root.traverse(function(o){if(o.isMesh&&o.material&&o.
  o.material=o.material.clone();o.material.emissive=new THREE.Color(0xff2222);
  setTimeout(function(){if(o.material.emissive)o.material.emissive.setHex(o.userData._em||0)},130)}})}catch(e){}}
 function attack(f,opp,type){
- if(f.cool>0||f.atk>0||f.dead||over||f.stun>0||f.fly||f.downT>0)return;
+ if(f.cool>0||f.atk>0||f.dead||over||f.stun>0||f.fly||f.downT>0||f.climb||f.climbWait)return;
  if(type==='special'&&f.specCool>0)return;
  var spec=type==='special';
  f.atkDur=spec?44:(type==='kick'?36:31);f.atk=f.atkDur;f.atkType=type;
@@ -553,14 +559,26 @@ function attack(f,opp,type){
    opp.atk=0;opp.stun=Math.max(opp.stun,wasBlock?10:(spec?40:(type==='kick'?30:22)));
    var ux=ad>.01?adx/ad:(f.flip?-1:1),uz=ad>.01?adz/ad:0;
    if(spec&&opp.hp>0){
-    /* WWE special: launch the opponent all the way to the arena fence */
+    /* special move type is fixed per minister (see SPECIAL_TYPE) */
+    var stype=wasBlock?'fence':(SPECIAL_TYPE[f.m.name]||'fence');
     var tx=5.3,tz=3.3,tt=1e9;
     if(ux>.01)tt=Math.min(tt,(tx-opp.x)/ux);else if(ux<-.01)tt=Math.min(tt,(-tx-opp.x)/ux);
     if(uz>.01)tt=Math.min(tt,(tz-(opp.z||0))/uz);else if(uz<-.01)tt=Math.min(tt,(-tz-(opp.z||0))/uz);
     if(tt>1e8)tt=4;
-    var frac=wasBlock?.45:1;
-    opp.fly={t:0,dur:72,fx:opp.x,fz:opp.z||0,
-      tx:opp.x+ux*tt*frac,tz:(opp.z||0)+uz*tt*frac};
+    if(stype==='slam'){
+     /* slammed flat onto the ring floor, short hop, longer time down */
+     opp.fly={t:0,dur:34,h:.75,down:85,fx:opp.x,fz:opp.z||0,
+       tx:Math.max(-5.3,Math.min(5.3,opp.x+ux*1.3)),tz:Math.max(-3.3,Math.min(3.3,(opp.z||0)+uz*1.3))};
+    }else if(stype==='out'){
+     /* launched clean out of the ring; afterwards he climbs back in over the ropes */
+     var od=tt+2.4;
+     opp.fly={t:0,dur:88,h:3.3,down:42,out:1,fx:opp.x,fz:opp.z||0,
+       tx:opp.x+ux*od,tz:(opp.z||0)+uz*od};
+    }else{
+     var frac=wasBlock?.45:1;
+     opp.fly={t:0,dur:72,fx:opp.x,fz:opp.z||0,
+       tx:opp.x+ux*tt*frac,tz:(opp.z||0)+uz*tt*frac};
+    }
     opp.vy=0;sfx('fly');
     var fl=document.getElementById('flash');fl.style.transition='none';fl.style.opacity=.55;
     requestAnimationFrame(function(){fl.style.transition='opacity .45s';fl.style.opacity=0});
@@ -572,7 +590,7 @@ function attack(f,opp,type){
     opp.x+=ux*.12;opp.z=(opp.z||0)+uz*.12;
    }
    updateHud();
-   if(opp.hp<=0&&!over){over=true;opp.dead=true;opp.fly=null;
+   if(opp.hp<=0&&!over){over=true;opp.dead=true;opp.fly=null;opp.climb=null;opp.climbWait=0;
     var scorer=f===fighters[0]?0:1;if(f._kaplanWin)ko[scorer]=2;ko[scorer]++;updateHud();
     var mid=matchId;
     if(ko[scorer]>=3){
@@ -590,7 +608,7 @@ function attack(f,opp,type){
       fighters.forEach(function(g,i){
        g.hp=g.maxHp||100;g.shield=50;g.x=i?2.4:-2.4;g.z=0;g.y=0;g.vy=0;
        g.dead=false;g.fall=0;g.atk=0;g.cool=0;g.specCool=0;g.stun=0;
-       g.fly=null;g.downT=0;g.kbX=0;g.kbZ=0;g.block=false;g.hitT=0;
+       g.fly=null;g.climb=null;g.climbWait=0;g.downT=0;g.kbX=0;g.kbZ=0;g.block=false;g.hitT=0;
        g.lastHitAt=Date.now();g.root.rotation.x=0;g.root.position.set(g.x,0,0);
       });
       document.getElementById('winText').style.display='none';
@@ -658,7 +676,7 @@ document.getElementById('startBtn').onclick=function(){
  if(!started){started=true;animate()}else started=true;
 };
 function control(f,opp,l,r,j,p,k,bl,fwd,back,sp2){
- if(f.stun>0||f.fly||f.downT>0){f.block=false;return}
+ if(f.stun>0||f.fly||f.downT>0||f.climb||f.climbWait){f.block=false;return}
  f.block=!!bl&&!f.dead;
  var sp=(2.1+f.m.speed*.32)/60;
  if(l){f.x-=sp;f.walk+=.3} if(r){f.x+=sp;f.walk+=.3}
@@ -692,7 +710,7 @@ function animate(){
    keys.w||keys.touch_fwd,keys.s||keys.touch_back,keys.r||keys.touch_special);
  if(mode==='2p'){
   control(b,a,keys.arrowleft,keys.arrowright,keys['/'],keys[',']||keys.numpad1,keys['.']||keys.numpad2,keys.m,keys.arrowup,keys.arrowdown,keys.n);
- }else if(!b.dead&&!over&&b.stun<=0&&!b.fly&&b.downT<=0){
+ }else if(!b.dead&&!over&&b.stun<=0&&!b.fly&&b.downT<=0&&!b.climb&&!b.climbWait){
   var dx=a.x-b.x,dz=(a.z||0)-(b.z||0),dist=Math.hypot(dx,dz);
   b.block=(a.atk>0&&dist<2.4&&Math.random()<.38);
   if(dist>1.55){b.x+=dx/dist*.052;b.z=(b.z||0)+dz/dist*.052;b.walk+=.3}
@@ -707,13 +725,23 @@ function animate(){
    if(Math.abs(f.kbX)<.004)f.kbX=0;if(Math.abs(f.kbZ)<.004)f.kbZ=0}
   if(f.fly){var fl2=f.fly;fl2.t++;var fp=Math.min(1,fl2.t/fl2.dur);
    f.x=fl2.fx+(fl2.tx-fl2.fx)*fp;f.z=fl2.fz+(fl2.tz-fl2.fz)*fp;
-   f.y=Math.sin(fp*Math.PI)*2.3;f.vy=0;
-   if(fp>=1){f.fly=null;f.y=0;f.downT=55;f.stun=Math.max(f.stun,55);f.hitT=14;
+   f.y=Math.sin(fp*Math.PI)*(fl2.h||2.3);f.vy=0;
+   if(fp>=1){var wasOut=fl2.out;f.fly=null;f.y=0;f.downT=fl2.down||55;f.stun=Math.max(f.stun,f.downT);f.hitT=14;
+    if(wasOut)f.climbWait=1; /* landed outside: after getting up, climb back in */
     flashHit(f);sfx('crash');camShake=Math.max(camShake,20);
     var fl3=document.getElementById('flash');fl3.style.transition='none';fl3.style.opacity=.4;
     requestAnimationFrame(function(){fl3.style.transition='opacity .45s';fl3.style.opacity=0})}}
-  else if(f.downT>0)f.downT--;
-  f.x=Math.max(-5.3,Math.min(5.3,f.x));f.z=Math.max(-3.3,Math.min(3.3,f.z||0));
+  else if(f.downT>0){f.downT--;
+   if(f.downT<=0&&f.climbWait&&!f.dead){f.climbWait=0;
+    f.climb={t:0,dur:78,fx:f.x,fz:f.z||0,
+     tx:Math.max(-4.6,Math.min(4.6,f.x)),tz:Math.max(-2.7,Math.min(2.7,f.z||0))};
+    f.stun=Math.max(f.stun,78);sfx('jump')}}
+  else if(f.climb){var cl=f.climb;cl.t++;var cp=Math.min(1,cl.t/cl.dur);
+   var ce=cp*cp*(3-2*cp);
+   f.x=cl.fx+(cl.tx-cl.fx)*ce;f.z=cl.fz+(cl.tz-cl.fz)*ce;
+   f.y=Math.sin(cp*Math.PI)*1.5;f.vy=0; /* up and over the ropes */
+   if(cp>=1){f.climb=null;f.y=0}}
+  if(!f.fly&&!f.climb&&!f.climbWait){f.x=Math.max(-5.3,Math.min(5.3,f.x));f.z=Math.max(-3.3,Math.min(3.3,f.z||0))}
   if(!f.fly){f.vy-=.014;f.y=Math.max(0,f.y+f.vy);if(f.y===0)f.vy=0}
   f.cool=Math.max(0,f.cool-1);if(f.atk>0)f.atk--;
   if(!f.dead&&!over&&Date.now()-(f.lastHitAt||0)>4000&&(f.shield<50||f.hp<(f.maxHp||100))){
@@ -732,7 +760,8 @@ function animate(){
   f.root.position.y+=Math.min(0,atkV)*.09+Math.max(0,kick)*.07; /* crouch into the windup, rise through the kick */
   if(f.dead){f.fall=Math.min(1,f.fall+.035);f.root.rotation.x=-f.fall*Math.PI/2;f.root.position.y=f.y+.25*f.fall}
   else if(f.fly){var fp2=f.fly.t/f.fly.dur;f.root.rotation.x=-fp2*Math.PI*1.6;f.root.rotation.y+=fp2*2.2}
-  else if(f.downT>0){var dp=f.downT/55;f.root.rotation.x=-dp*Math.PI/2;f.root.position.y=f.y+.25*dp}
+  else if(f.climb){var cp2=f.climb.t/f.climb.dur;f.root.rotation.x=-Math.sin(cp2*Math.PI)*.55}
+  else if(f.downT>0){var dp=Math.min(1,f.downT/55);f.root.rotation.x=-dp*Math.PI/2;f.root.position.y=f.y+.25*dp}
   else f.root.rotation.x=f.stun>0?-.28*Math.min(1,f.stun/14):0; /* reeling from the hit */
   if(f.glb){
    var moving=Math.hypot(f.x-(f.prevX==null?f.x:f.prevX),(f.z||0)-(f.prevZ==null?(f.z||0):f.prevZ))>.004;f.prevX=f.x;f.prevZ=f.z||0;
