@@ -35,7 +35,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #pause{background:#000c}#winText{pointer-events:none}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8;transition:opacity .45s}
 #winName{font-size:clamp(38px,9vw,72px);color:#facc15;text-shadow:0 5px 0 #991b1b,0 12px 36px #000;text-align:center}
-</style></head><body><script>var GAME_VERSION='1798824129';
+</style></head><body><script>var GAME_VERSION='1798824270';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -199,6 +199,7 @@ function makeFighterFallback(m,x,flip){
  var root=new THREE.Group();root.position.set(x,0,0);root.rotation.y=flip?-Math.PI/2:Math.PI/2;
  var body=new THREE.Group();root.add(body);
  var suit=mat(m.suit,.6),dark=mat(0x111827,.8),skin=mat(m.skin,.5),shirt=mat(0xf8fafc,.55);
+ skin.emissive=new THREE.Color(m.skin).multiplyScalar(.38); /* bright clean face, no shadow-black */
  function seg(parent,r1,r2,len,material,y){ /* tapered limb segment hanging down */
   var ms=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,14),material);
   ms.position.y=y;ms.castShadow=true;parent.add(ms);return ms}
@@ -268,8 +269,8 @@ function makeFighterFallback(m,x,flip){
    new THREE.MeshBasicMaterial({map:tex,color:0xffffff,toneMapped:false}));
  face.scale.set(1.08,1.08,1.08);head.add(face);
  /* hair cap over the top/back of the skull */
- var hair=new THREE.Mesh(new THREE.SphereGeometry(.218,28,18,0,Math.PI*2,0,.8),mat(m.hair,.85));
- hair.scale.set(.94,1.12,1);hair.position.set(0,.055,-.05);hair.castShadow=true;head.add(hair);
+ var hair=new THREE.Mesh(new THREE.SphereGeometry(.218,28,18,0,Math.PI*2,0,.58),mat(m.hair,.85));
+ hair.scale.set(.94,1.12,1);hair.position.set(0,.095,-.09);hair.castShadow=false;head.add(hair); /* high+back: never on the face */
  if(m.female){ball(head,.16,mat(m.hair,.85),-.2,-.3,-.06,.55,2.2,.8);
               ball(head,.16,mat(m.hair,.85),.2,-.3,-.06,.55,2.2,.8);
               ball(head,.17,mat(m.hair,.85),0,-.28,-.15,1.15,2,.6)}
@@ -299,7 +300,7 @@ parseGlb(GLB_WOMAN_B64,function(g){glbWoman=g});
 parseGlb(GLB_BGHEAD_B64,function(g){glbBgHead=g});
 function attachBgHead(f){try{
  if(!glbBgHead||!f.bones||!f.bones.Head||f.bgHead||f.m.name!=='איתמר בן גביר')return;
- var wrap=new THREE.Group();wrap.scale.set(.49,.49,.49);wrap.position.set(0,-.035,-.01);
+ var wrap=new THREE.Group();wrap.scale.set(.49/1.28,.49,.49/1.26);wrap.position.set(0,-.035,-.01); /* divide out the fat-body widening */
  var hm=glbBgHead.scene.clone(true);
  hm.traverse(function(o){if(o.isMesh)o.castShadow=true});
  wrap.add(hm);f.bones.Head.add(wrap);f.bgHead=wrap;
@@ -311,30 +312,45 @@ function attachGlb(f){
   var src=f.m.female?glbWoman:glbMan;if(!src)return;
   var model=THREE.SkeletonUtils.clone(src.scene);
   var bh=f.m.bh||1;
-  var base=(f.m.female?1.24:1.18)*bh;model.scale.set(base,base,base); /* uniform: original proportions */
+  var base=(f.m.female?1.24:1.18)*bh;
+  var fat=f.m.name==='איתמר בן גביר'; /* clearly fuller/wider body than the others */
+  var fatX=fat?1.28:1,fatZ=fat?1.26:1;
+  model.scale.set(base*fatX,base,base*fatZ);
   model.traverse(function(o){if(o.isMesh){o.castShadow=true;
-   if(o.material&&/^Suit_/.test(o.material.name)){o.material=o.material.clone();o.material.color=new THREE.Color(f.m.suit)}
-   if(o.material&&/^Tie_/.test(o.material.name)){o.material=o.material.clone();o.material.color=new THREE.Color(f.m.tie)}
-   if(o.material&&/^Hair_/.test(o.material.name)){o.material=o.material.clone();o.material.color=new THREE.Color(f.m.bald?f.m.skin:f.m.hair)}
-   if(o.material&&/^Skin_/.test(o.material.name)){o.material=o.material.clone();o.material.color=new THREE.Color(0xffffff).lerp(new THREE.Color(f.m.skin),.55)}
-   if(o.material&&/^Shirt_/.test(o.material.name)&&f.m.mesh){o.material=o.material.clone();o.material.color=new THREE.Color(f.m.mesh.shirt)}
+   /* material is an ARRAY of groups: handle every entry, hide the body model's own
+      painted Face_ and Hair_ so nothing dark peeks around the real face */
+   var wasArr=Array.isArray(o.material);
+   var mats=(wasArr?o.material:[o.material]).map(function(mt){
+    if(!mt||!mt.name)return mt;
+    if(/^Face_/.test(mt.name)||/^Hair_/.test(mt.name)){var inv=mt.clone();inv.visible=false;return inv}
+    mt=mt.clone();
+    if(/^Suit_/.test(mt.name))mt.color=new THREE.Color(f.m.suit);
+    else if(/^Tie_/.test(mt.name))mt.color=new THREE.Color(f.m.tie);
+    else if(/^Skin_/.test(mt.name))mt.color=new THREE.Color(0xffffff).lerp(new THREE.Color(f.m.skin),.55);
+    else if(/^Shirt_/.test(mt.name)&&f.m.mesh)mt.color=new THREE.Color(f.m.mesh.shirt);
+    return mt});
+   o.material=wasArr?mats:mats[0];
   }});
   var bones={};model.traverse(function(o){if(o.isBone)bones[o.name]=o});
   /* closed fists: skin balls over both hands so punches read as a fist, not an open hand */
   ['Hand_R','Hand_L'].forEach(function(hn){var hb=bones[hn];if(!hb)return;
    var fist=new THREE.Mesh(new THREE.SphereGeometry(.08,18,14),mat(f.m.skin,.5));
-   fist.scale.set(1,1.2,1.15);fist.position.set(0,-.045,.01);fist.castShadow=true;hb.add(fist);
+   fist.scale.set(1/fatX,1.2,1.15/fatZ);fist.position.set(0,-.045,.01);fist.castShadow=true;hb.add(fist);
    [-.045,-.015,.015,.045].forEach(function(kx){
     var kn=new THREE.Mesh(new THREE.SphereGeometry(.026,10,8),mat(f.m.skin,.5));
-    kn.position.set(kx,-.115,.035);hb.add(kn)})});
+    kn.position.set(kx/fatX,-.115,.035);hb.add(kn)})});
   /* real face wrapped on curved cap attached to Head bone */
   var head=bones.Head;
   if(head){
+   /* clean bright skull replacing the hidden original head: no dark patches */
+   var skull=new THREE.Mesh(new THREE.SphereGeometry(.092,24,18),
+     new THREE.MeshBasicMaterial({color:new THREE.Color(f.m.skin).lerp(new THREE.Color(0xffffff),.28),toneMapped:false}));
+   skull.scale.set(.95/fatX,1.3,1.15/fatZ);skull.position.set(0,.075,.005);head.add(skull);
    var tex=new THREE.TextureLoader().load(f.m.photo);
    tex.encoding=THREE.sRGBEncoding;tex.repeat.set(.46,.44);tex.offset.set(.27,.5);
-   var face=new THREE.Mesh(new THREE.SphereGeometry(.122,32,24,Math.PI/2-.62,1.24,.62,1.5),
+   var face=new THREE.Mesh(new THREE.SphereGeometry(.128,32,24,Math.PI/2-.72,1.44,.5,1.65),
      new THREE.MeshBasicMaterial({map:tex,color:0xffffff,toneMapped:false}));
-   face.scale.set(1,1,1);face.position.set(0,.075,.012);head.add(face);f.faceCap=face;
+   face.scale.set(1/fatX,1,1/fatZ);face.position.set(0,.075,.016);head.add(face);f.faceCap=face;
    if(f.m.kippa){var kp=new THREE.Mesh(new THREE.CylinderGeometry(.082,.095,.03,16),mat(0xf8fafc,.8));
      kp.position.set(0,.195,-.025);kp.rotation.x=-.12;head.add(kp);f.kippaMesh=kp}
    if(f.m.female){[-.14,.14].forEach(function(dx){
@@ -343,6 +359,10 @@ function attachGlb(f){
     var hb=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),mat(f.m.hair,.85));
     hb.scale.set(1.1,2.6,.55);hb.position.set(0,-.16,-.11);head.add(hb)}
   }
+  if(fat&&bones.Spine){ /* big belly in suit colour, clearly fuller than the others */
+   var belly=new THREE.Mesh(new THREE.SphereGeometry(.19,24,18),mat(f.m.suit,.65));
+   belly.scale.set(1.3,1.2,.95);belly.position.set(0,.03,.05);belly.castShadow=true;
+   bones.Spine.add(belly)}
   /* swap fallback body for the model */
   while(f.body.children.length)f.body.remove(f.body.children[0]);
   f.body.add(model);f.glb=model;f.bones=bones;attachBgHead(f);
