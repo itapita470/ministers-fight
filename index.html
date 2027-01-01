@@ -40,7 +40,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798824900';
+</style></head><body><script>var GAME_VERSION='1798825200';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -229,7 +229,7 @@ function buildArena(type){
 
 function makeFighterFallback(m,x,flip){
  var root=new THREE.Group();root.position.set(x,0,0);root.rotation.y=flip?-Math.PI/2:Math.PI/2;
- var body=new THREE.Group();root.add(body);
+ var body=new THREE.Group();body.scale.set(1.35,1.35,1.35); /* fighters clearly bigger */root.add(body);
  var suit=mat(m.suit,.6),dark=mat(0x111827,.8),skin=mat(m.skin,.5),shirt=mat(0xf8fafc,.55);
  skin.emissive=new THREE.Color(m.skin).multiplyScalar(.38); /* bright clean face, no shadow-black */
  function seg(parent,r1,r2,len,material,y){ /* tapered limb segment hanging down */
@@ -459,7 +459,7 @@ function attack(f,opp,type){
    var ux=ad>.01?adx/ad:(f.flip?-1:1),uz=ad>.01?adz/ad:0;
    if(spec&&opp.hp>0){
     /* WWE special: launch the opponent all the way to the arena fence */
-    var tx=5.6,tz=3.6,tt=1e9;
+    var tx=5.3,tz=3.3,tt=1e9;
     if(ux>.01)tt=Math.min(tt,(tx-opp.x)/ux);else if(ux<-.01)tt=Math.min(tt,(-tx-opp.x)/ux);
     if(uz>.01)tt=Math.min(tt,(tz-(opp.z||0))/uz);else if(uz<-.01)tt=Math.min(tt,(-tz-(opp.z||0))/uz);
     if(tt>1e8)tt=4;
@@ -589,7 +589,7 @@ function animate(){
     var fl3=document.getElementById('flash');fl3.style.transition='none';fl3.style.opacity=.4;
     requestAnimationFrame(function(){fl3.style.transition='opacity .45s';fl3.style.opacity=0})}}
   else if(f.downT>0)f.downT--;
-  f.x=Math.max(-5.6,Math.min(5.6,f.x));f.z=Math.max(-3.6,Math.min(3.6,f.z||0));
+  f.x=Math.max(-5.3,Math.min(5.3,f.x));f.z=Math.max(-3.3,Math.min(3.3,f.z||0));
   if(!f.fly){f.vy-=.014;f.y=Math.max(0,f.y+f.vy);if(f.y===0)f.vy=0}
   f.cool=Math.max(0,f.cool-1);if(f.atk>0)f.atk--;
   if(!f.dead&&!over&&Date.now()-(f.lastHitAt||0)>4000&&(f.shield<50||f.hp<100)){
@@ -640,8 +640,8 @@ function animate(){
  var mid=(a.x+b.x)/2,midZ=((a.z||0)+(b.z||0))/2;
  var shx=0,shy=0;
  if(camShake>0){camShake--;shx=(Math.random()-.5)*.09*camShake;shy=(Math.random()-.5)*.07*camShake}
- camera.position.set(mid+Math.sin(camYaw)*6.8+shx,2.7+camPitch*4+shy,midZ+Math.cos(camYaw)*6.8);
- camera.lookAt(mid,1.45,midZ);
+ camera.position.set(mid+Math.sin(camYaw)*7.6+shx,3.2+camPitch*4+shy,midZ+Math.cos(camYaw)*7.6);
+ camera.lookAt(mid,1.85,midZ);
  var sb=document.querySelector('[data-k="special"]');
  if(sb)sb.style.opacity=a.specCool>0?.35:1;
  renderer.render(scene,camera);
