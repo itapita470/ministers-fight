@@ -17,9 +17,18 @@ h1.title{position:relative;font-size:clamp(44px,11vw,84px);margin:0;color:#facc1
 #playBtn{position:relative;font-size:30px;padding:18px 56px;background:linear-gradient(#fde68a,#f59e0b);color:#431407;box-shadow:0 10px 0 #92400e,0 22px 44px #000;border-radius:999px}
 h3{margin:6px 0 2px;color:#facc15;text-shadow:0 2px 0 #7f1d1d}
 .cards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:860px}
-.card{background:#1a0505;border:3px solid #7f1d1d;border-radius:12px;padding:6px;width:104px;text-align:center;cursor:pointer;font-size:13px;transition:transform .15s,border-color .15s}
+.card{position:relative;background:#1a0505;border:3px solid #7f1d1d;border-radius:12px;padding:6px;width:104px;text-align:center;cursor:pointer;font-size:13px;transition:transform .15s,border-color .15s,box-shadow .15s}
 .card:hover{transform:translateY(-3px) scale(1.04)}
-.card.on{border-color:#facc15;background:#450a0a;box-shadow:0 0 18px #dc2626}
+.card.mine{border-color:#38bdf8;background:#082f49;box-shadow:0 0 18px #0284c7}
+.card.bot{border-color:#ef4444;background:#450a0a;box-shadow:0 0 18px #dc2626}
+.card.mine.bot{border-color:#facc15;background:linear-gradient(135deg,#082f49 50%,#450a0a 50%);box-shadow:0 0 18px #7c3aed}
+.pickBadge{position:absolute;top:4px;inset-inline-start:4px;z-index:2;display:none;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000}
+.card.mine .pickBadge{display:block;background:#0284c7}
+.card.bot .pickBadge{display:block;background:#dc2626}
+.card.mine.bot .pickBadge{background:linear-gradient(90deg,#0284c7 50%,#dc2626 50%)}
+.pickBtn{font-size:17px;padding:10px 22px;background:#1a0505;color:#d6d3d1;border:3px solid #57534e}
+#pickMine.on{background:#0284c7;border-color:#7dd3fc;color:#fff;box-shadow:0 0 16px #0284c7}
+#pickBot.on{background:#dc2626;border-color:#fca5a5;color:#fff;box-shadow:0 0 16px #dc2626}
 .card img{width:100%;height:78px;object-fit:cover;object-position:top;border-radius:8px}
 select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8px;padding:8px;font-weight:900;font-family:inherit}
 #startBtn{background:linear-gradient(#ef4444,#991b1b);color:#fff;font-size:24px;padding:14px 44px;box-shadow:0 7px 0 #450a0a}
@@ -40,7 +49,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798831100';
+</style></head><body><script>var GAME_VERSION='1798832000';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -57,8 +66,12 @@ document.body.appendChild(d);});}}catch(e){}</script>
 </div>
 <div class="sel" id="lobby" style="display:none">
  <h1 class="title" style="font-size:42px">בחר לוחם</h1>
- <h3>הדמות שלך</h3><div class="cards" id="cards"></div>
- <h3>דמות היריב / הבוט</h3><div class="cards" id="botCards"></div>
+ <div style="color:#fecaca;font-size:16px;text-align:center">בחרו למי בוחרים, ואז לחצו על תמונה: <b style="color:#38bdf8">כחול = הדמות שלי</b> · <b style="color:#f87171">אדום = הבוט / היריב</b></div>
+ <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+  <button id="pickMine" class="pickBtn on">אני (כחול)</button>
+  <button id="pickBot" class="pickBtn">בוט / יריב (אדום)</button>
+ </div>
+ <div class="cards" id="cards"></div>
  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
   <select id="arena"><option value="0">זירת הכנסת</option><option value="1">זירה שחורה</option><option value="2">זירת אש</option></select>
   <select id="mode"><option value="bot">מול בוט</option><option value="2p">2 שחקנים</option></select>
@@ -168,14 +181,27 @@ function sfx(name){try{switch(name){
  }}catch(e){}}
 function pop(){sfx('button')}
 document.addEventListener('click',function(e){if(e.target.closest('button,.card'))pop()});
-function makeCards(el,initial,setter){
- MINISTERS.forEach(function(m,i){var d=document.createElement('div');d.className='card'+(i===initial?' on':'');
-  d.innerHTML='<img src="'+m.photo+'" alt="'+m.name+'"><b>'+m.name+'</b><div style="color:#fde68a;font-size:11px">'+(m.role||'')+' · רמה '+(m.level||1)+'</div><div>כוח '+m.power+' · מהירות '+m.speed+' · חיים '+(m.hp||100)+'</div>';
-  d.onclick=function(){setter(i);el.querySelectorAll('.card').forEach(function(c){c.classList.remove('on')});d.classList.add('on')};
-  el.appendChild(d);});
+var pickTarget='mine'; /* 'mine' = blue (me), 'bot' = red (bot/opponent) */
+function refreshCards(){
+ document.querySelectorAll('#cards .card').forEach(function(c,i){
+  c.classList.toggle('mine',i===chosen);
+  c.classList.toggle('bot',i===chosenBot);
+  var b=c.querySelector('.pickBadge');
+  if(b)b.textContent=(i===chosen&&i===chosenBot)?'אני + בוט':(i===chosen?'אני':(i===chosenBot?'בוט':''));
+ });
+ document.getElementById('pickMine').classList.toggle('on',pickTarget==='mine');
+ document.getElementById('pickBot').classList.toggle('on',pickTarget==='bot');
 }
-makeCards(document.getElementById('cards'),0,function(i){chosen=i});
-makeCards(document.getElementById('botCards'),1,function(i){chosenBot=i});
+(function(){
+ var el=document.getElementById('cards');
+ MINISTERS.forEach(function(m,i){var d=document.createElement('div');d.className='card';
+  d.innerHTML='<div class="pickBadge"></div><img src="'+m.photo+'" alt="'+m.name+'"><b>'+m.name+'</b><div style="color:#fde68a;font-size:11px">'+(m.role||'')+' · רמה '+(m.level||1)+'</div><div>כוח '+m.power+' · מהירות '+m.speed+' · חיים '+(m.hp||100)+'</div>';
+  d.onclick=function(){if(pickTarget==='mine')chosen=i;else chosenBot=i;refreshCards()};
+  el.appendChild(d);});
+ document.getElementById('pickMine').onclick=function(){pickTarget='mine';refreshCards()};
+ document.getElementById('pickBot').onclick=function(){pickTarget='bot';refreshCards()};
+ refreshCards();
+})();
 document.getElementById('playBtn').onclick=function(){document.getElementById('splash').style.display='none';document.getElementById('lobby').style.display='flex'};
 
 /* ---------- 3D ---------- */
