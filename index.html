@@ -35,7 +35,15 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #pause{background:#000c}#winText{pointer-events:none}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8;transition:opacity .45s}
 #winName{font-size:clamp(38px,9vw,72px);color:#facc15;text-shadow:0 5px 0 #991b1b,0 12px 36px #000;text-align:center}
-</style></head><body>
+</style></head><body><script>var GAME_VERSION='1798824129';
+try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
+localStorage.setItem('mf_seen_version',GAME_VERSION);
+addEventListener('DOMContentLoaded',function(){
+var d=document.createElement('div');
+d.style.cssText='position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#000a';
+d.innerHTML='<div style="background:#1c0a0a;border:3px solid #facc15;border-radius:20px;padding:30px;text-align:center;color:#fff;font-family:Arial"><h1 style="color:#facc15;margin:0 0 14px">עדכון מושלם</h1><button style="font-size:20px;padding:12px 36px;border-radius:999px;border:0;background:#f59e0b;font-weight:900;cursor:pointer">יאללה</button></div>';
+d.querySelector('button').onclick=function(){d.remove()};
+document.body.appendChild(d);});}}catch(e){}</script>
 <div class="sel" id="splash">
  <div id="versusBg"><img alt="ביבי נתניהו" src="https://commons.wikimedia.org/wiki/Special:FilePath/Benjamin%20Netanyahu%2C%20February%202023%20(3x4%20cropped).jpg?width=600"><img alt="איתמר בן גביר" src="https://commons.wikimedia.org/wiki/Special:FilePath/Itamar%20Ben%20Gvir%203%20(cropped).jpg?width=600"></div>
  <h1 class="title">קרב השרים</h1><div class="sub">ביבי מול בן גביר · מי יישאר עומד בזירה?</div>
