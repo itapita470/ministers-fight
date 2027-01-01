@@ -53,7 +53,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798844600';
+</style></head><body><script>var GAME_VERSION='1798845600';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -772,9 +772,9 @@ function attack(f,opp,type){
  if(f.cool>0||f.atk>0||f.dead||over||f.stun>0||f.fly||f.downT>0||f.climb||f.climbWait)return;
  if(type==='special'&&f.specCool>0)return;
  var spec=type==='special';
- f.atkDur=spec?44:(type==='kick'?36:31);f.atk=f.atkDur;f.atkType=type;
+ f.atkDur=spec?34:(type==='kick'?27:22);f.atk=f.atkDur;f.atkType=type;
  if(type==='punch')f.hookPunch=!f.hookPunch; /* alternate a clear straight and a clear hook */
- f.cool=Math.round((spec?55:(type==='kick'?58:34))*10/(5+f.m.speed)); /* faster minister = faster attacks */
+ f.cool=Math.round((spec?42:(type==='kick'?42:24))*10/(5+f.m.speed)); /* faster minister = faster attacks */
  if(spec)f.specCool=600; /* 10s special cooldown */
  sfx(type);
  if(spec&&f.m.name==='ביבי נתניהו'){
@@ -786,7 +786,7 @@ function attack(f,opp,type){
  /* real step-in: close to fist-to-face / foot-to-body distance over ~12 frames,
     so the strike visibly lands instead of swinging in the air */
  var wantD=spec?1.05:(type==='kick'?1.30:1.02);
- if(ld>wantD&&ld<3.4){var step=Math.min(ld-wantD,1.25);f.stepT=12;f.stepVx=lx/ld*step/12;f.stepVz=lz/ld*step/12}
+ if(ld>wantD&&ld<3.4){var step=Math.min(ld-wantD,1.25);f.stepT=9;f.stepVx=lx/ld*step/9;f.stepVz=lz/ld*step/9}
  setTimeout(function(){
   if(paused||over||opp.dead||f.dead||f.stun>0||f.fly)return; /* getting hit cancels your swing: no trading blows */
   var adx=opp.x-f.x,adz=(opp.z||0)-(f.z||0),ad=Math.hypot(adx,adz);
@@ -807,7 +807,7 @@ function attack(f,opp,type){
    if(hadShield&&opp.shield<=0)sfx('shieldbreak');
    opp.hitT=spec?16:10;flashHit(opp);
    /* stun: whoever gets hit cannot attack back right away, so no spam-trading */
-   opp.atk=0;opp.stun=Math.max(opp.stun,wasBlock?10:(spec?40:(type==='kick'?30:22)));
+   opp.atk=0;opp.stun=Math.max(opp.stun,wasBlock?8:(spec?32:(type==='kick'?24:16)));
    var ux=ad>.01?adx/ad:(f.flip?-1:1),uz=ad>.01?adz/ad:0;
     opp.recoilT=wasBlock?8:(spec?18:(type==='kick'?16:14));opp.recoilX=ux;opp.recoilZ=uz;opp.recoilSide=f.hookPunch?1:0; /* head/body snap back from the blow */
    if(spec&&opp.hp>0){
@@ -843,7 +843,7 @@ function attack(f,opp,type){
    }
    updateHud();
    if(opp.hp<=0&&!over)knockout(f,opp);
-  }},Math.round((spec?430:(type==='kick'?380:300))*10/(5+f.m.speed)));
+  }},Math.round((spec?330:(type==='kick'?260:215))*10/(5+f.m.speed)));
 }
 function backToLobby(){
  clearMinis();
@@ -969,7 +969,7 @@ function animate(){
   b.block=(a.atk>0&&dist<2.4&&Math.random()<.38);
   if(dist>1.55){b.x+=dx/dist*.052;b.z=(b.z||0)+dz/dist*.052;b.walk+=.3}
   else if(b.specCool<=0&&Math.random()<.004)attack(b,a,'special');
-  else if(Math.random()<.042)attack(b,a,Math.random()<.45?'kick':'punch');
+  else if(Math.random()<.055)attack(b,a,Math.random()<.45?'kick':'punch');
   if(Math.random()<.005&&b.y<=0){b.vy=.24;sfx('jump')}
  }
  fighters.forEach(function(f){
