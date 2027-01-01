@@ -39,10 +39,19 @@ function drawFighter(f){
  let kick=f.atk>0&&f.atkType=='kick'?Math.sin((16-f.atk)/16*Math.PI):0;
  ctx.save();ctx.translate(x,y+bob);if(f.dead){ctx.translate(0,-24);ctx.rotate(dir*1.5)}ctx.scale(dir,1);ctx.rotate(punch*.18-kick*.12);
  ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(0,4,70,14,0,0,7);ctx.fill();
+ ctx.strokeStyle='#111827';ctx.lineWidth=24;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-18,-105);ctx.lineTo(-30,0);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(18,-105);ctx.lineTo(30+kick*80,-kick*70);ctx.stroke();
+ ctx.fillStyle='#1f2937';ctx.fillRect(-52,-235,104,140);
+ ctx.fillStyle='#fff';ctx.fillRect(-20,-235,40,125);
+ ctx.fillStyle='#dc2626';ctx.fillRect(-7,-230,14,95);
+ ctx.strokeStyle='#1f2937';ctx.lineWidth=20;
+ ctx.beginPath();ctx.moveTo(-48,-220);ctx.lineTo(-78,-140);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(48,-220);ctx.lineTo(78+punch*70,-165);ctx.stroke();
  if(f.m.img&&f.m.img.complete&&f.m.img.naturalWidth){
-   ctx.save();ctx.globalAlpha=1;ctx.beginPath();ctx.roundRect(-62,-300,124,300,26);ctx.clip();
-   ctx.drawImage(f.m.img,-62,-300,124,300);ctx.restore();
-   ctx.strokeStyle='#facc15';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(-62,-300,124,300,26);ctx.stroke();
+   ctx.save();ctx.globalAlpha=1;ctx.beginPath();ctx.roundRect(-46,-335,92,112,46);ctx.clip();
+   ctx.drawImage(f.m.img,-46,-335,92,112);ctx.restore();
+   ctx.strokeStyle='#facc15';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(-46,-335,92,112,46);ctx.stroke();
  }
  // punch/kick limbs over photo
  ctx.strokeStyle='#111827';ctx.lineCap='round';
