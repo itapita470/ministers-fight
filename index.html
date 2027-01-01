@@ -53,7 +53,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798846500';
+</style></head><body><script>var GAME_VERSION='1798847400';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -716,6 +716,7 @@ function knockout(f,opp){
   },2600);
  }
 }
+function miniSlow(f){for(var i=0;i<minis.length;i++){var m=minis[i];if(m.opp===f&&m.life>10&&m.maxLife-m.life>36)return .45}return 1} /* Haredim on you: you move and attack slowly */
 function updateMinis(){
  if(!minis.length)return;
  for(var i=minis.length-1;i>=0;i--){
@@ -741,7 +742,7 @@ function updateMinis(){
   var hop=running?Math.abs(Math.sin(t*16+m.ph))*.16:Math.abs(Math.sin(t*13+m.ph))*.30;
   m.g.position.set(m.x,hop+(remain<36?(36-remain)*.012:0),m.z);
   m.g.rotation.y=Math.atan2(opp.x-m.x,(opp.z||0)-m.z);
-  var sw=Math.sin(t*(running?17:9)+m.ph);
+  var sw=Math.sin(t*(running?17:14)+m.ph);
   m.legL.rotation.x=running?sw*.9:sw*.35;
   m.legR.rotation.x=running?-sw*.9:-sw*.35;
   if(running){m.armL.rotation.x=-sw*.8-.4;m.armR.rotation.x=sw*.8-.4}
@@ -749,7 +750,7 @@ function updateMinis(){
   if(!running&&remain>36){
    m.hitT--;
    if(m.hitT<=0){
-    m.hitT=90;
+    m.hitT=52;
     var d=1.5;
     if(document.getElementById('mode').value==='bot'&&owner===fighters[1])d*=.62;
     if(opp.block)d*=.25;
@@ -772,9 +773,9 @@ function attack(f,opp,type){
  if(f.cool>0||f.atk>0||f.dead||over||f.stun>0||f.fly||f.downT>0||f.climb||f.climbWait)return;
  if(type==='special'&&f.specCool>0)return;
  var spec=type==='special';
- f.atkDur=spec?34:(type==='kick'?27:22);f.atk=f.atkDur;f.atkType=type;
+ var slowK=miniSlow(f)<1?1.9:1;f._slowK=slowK;f.atkDur=Math.round((spec?34:(type==='kick'?27:22))*slowK);f.atk=f.atkDur;f.atkType=type;
  if(type==='punch')f.hookPunch=!f.hookPunch; /* alternate a clear straight and a clear hook */
- f.cool=Math.round((spec?42:(type==='kick'?42:24))*10/(5+f.m.speed)); /* faster minister = faster attacks */
+ f.cool=Math.round((spec?42:(type==='kick'?42:24))*10/(5+f.m.speed)*slowK); /* faster minister = faster attacks */
  if(spec)f.specCool=600; /* 10s special cooldown */
  sfx(type);
  if(spec&&f.m.name==='ביבי נתניהו'){
@@ -843,7 +844,7 @@ function attack(f,opp,type){
    }
    updateHud();
    if(opp.hp<=0&&!over)knockout(f,opp);
-  }},Math.round((spec?330:(type==='kick'?260:215))*10/(5+f.m.speed)));
+  }},Math.round((spec?330:(type==='kick'?260:215))*10/(5+f.m.speed)*(f._slowK||1)));
 }
 function backToLobby(){
  clearMinis();
@@ -908,7 +909,7 @@ document.getElementById('startBtn').onclick=function(){
 function control(f,opp,l,r,j,p,k,bl,fwd,back,sp2){
  if(f.stun>0||f.fly||f.downT>0||f.climb||f.climbWait){f.block=false;return}
  f.block=!!bl&&!f.dead;
- var sp=(2.1+f.m.speed*.32)/60;
+ var sp=(2.1+f.m.speed*.32)/60*miniSlow(f);
  if(l){f.x-=sp;f.walk+=.3} if(r){f.x+=sp;f.walk+=.3}
  if(fwd){f.z=(f.z||0)-sp;f.walk+=.3} if(back){f.z=(f.z||0)+sp;f.walk+=.3}
  if(j&&f.y<=0){f.vy=.24;sfx('jump')}
@@ -967,9 +968,9 @@ function animate(){
  }else if(!b.dead&&!over&&b.stun<=0&&!b.fly&&b.downT<=0&&!b.climb&&!b.climbWait){
   var dx=a.x-b.x,dz=(a.z||0)-(b.z||0),dist=Math.hypot(dx,dz);
   b.block=(a.atk>0&&dist<2.4&&Math.random()<.38);
-  if(dist>1.55){b.x+=dx/dist*.052;b.z=(b.z||0)+dz/dist*.052;b.walk+=.3}
+  if(dist>1.55){var bsp=.052*miniSlow(b);b.x+=dx/dist*bsp;b.z=(b.z||0)+dz/dist*bsp;b.walk+=.3*miniSlow(b)}
   else if(b.specCool<=0&&Math.random()<.004)attack(b,a,'special');
-  else if(Math.random()<.055)attack(b,a,Math.random()<.45?'kick':'punch');
+  else if(Math.random()<.055*miniSlow(b))attack(b,a,Math.random()<.45?'kick':'punch');
   if(Math.random()<.005&&b.y<=0){b.vy=.24;sfx('jump')}
  }
  fighters.forEach(function(f){
