@@ -327,6 +327,7 @@ function attack(f,opp,type){
   }},type==='kick'?380:300);
 }
 function backToLobby(){
+ if(document.exitPointerLock)document.exitPointerLock();
  started=false;over=false;paused=false;
  document.getElementById('winText').style.display='none';
  document.getElementById('pause').style.display='none';
