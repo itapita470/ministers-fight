@@ -53,7 +53,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798845600';
+</style></head><body><script>var GAME_VERSION='1798846500';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -741,7 +741,7 @@ function updateMinis(){
   var hop=running?Math.abs(Math.sin(t*16+m.ph))*.16:Math.abs(Math.sin(t*13+m.ph))*.30;
   m.g.position.set(m.x,hop+(remain<36?(36-remain)*.012:0),m.z);
   m.g.rotation.y=Math.atan2(opp.x-m.x,(opp.z||0)-m.z);
-  var sw=Math.sin(t*(running?17:15)+m.ph);
+  var sw=Math.sin(t*(running?17:9)+m.ph);
   m.legL.rotation.x=running?sw*.9:sw*.35;
   m.legR.rotation.x=running?-sw*.9:-sw*.35;
   if(running){m.armL.rotation.x=-sw*.8-.4;m.armR.rotation.x=sw*.8-.4}
@@ -749,7 +749,7 @@ function updateMinis(){
   if(!running&&remain>36){
    m.hitT--;
    if(m.hitT<=0){
-    m.hitT=52;
+    m.hitT=90;
     var d=1.5;
     if(document.getElementById('mode').value==='bot'&&owner===fighters[1])d*=.62;
     if(opp.block)d*=.25;
