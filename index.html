@@ -45,7 +45,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
   <select id="mode"><option value="bot">מול בוט</option><option value="2p">2 שחקנים</option></select>
  </div>
  <button id="startBtn">התחל קרב</button>
- <div style="color:#d6d3d1;font-size:14px;text-align:center">שחקן 1: A/D תנועה · W קפיצה · F אגרוף · G בעיטה · S חסימה<br>שחקן 2: חצים · 1 אגרוף · 2 בעיטה · חץ למטה חסימה · עכבר = מבט · ESC = השהייה</div>
+ <div style="color:#d6d3d1;font-size:14px;text-align:center">שחקן 1: A/D תנועה · W קפיצה · F אגרוף · G בעיטה · S חסימה<br>שחקן 2: חצים · , אגרוף · . בעיטה · חץ למטה חסימה · עכבר = מבט · ESC = השהייה</div>
 </div>
 <div class="hud" id="hud"><div class="bar"><b id="n1"></b><div class="hpwrap"><div class="hp" id="hp1"></div></div></div><div class="bar"><b id="n2"></b><div class="hpwrap"><div class="hp" id="hp2"></div></div></div></div>
 <div id="winText"><div id="winName"></div></div>
@@ -233,7 +233,7 @@ function animate(){
  control(a,b,keys.a||keys.touch_left,keys.d||keys.touch_right,keys.w||keys.touch_jump,
    keys.f||keys.touch_punch,keys.g||keys.touch_kick,keys.s||keys.touch_block);
  if(mode==='2p'){
-  control(b,a,keys.arrowleft,keys.arrowright,keys.arrowup,keys['1'],keys['2'],keys.arrowdown);
+  control(b,a,keys.arrowleft,keys.arrowright,keys.arrowup,keys[',']||keys.numpad1,keys['.']||keys.numpad2,keys.arrowdown);
  }else if(!b.dead&&!over){
   var dx=a.x-b.x;
   b.block=(a.atk>0&&Math.abs(dx)<2.4&&Math.random()<.78);
