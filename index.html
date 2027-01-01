@@ -53,7 +53,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798853700';
+</style></head><body><script>var GAME_VERSION='1798857300';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -97,7 +97,7 @@ document.body.appendChild(d);});}}catch(e){}</script>
  <button data-k="left">◀</button><button data-k="fwd">קדימה</button><button data-k="back">אחורה</button><button data-k="right">▶</button><button data-k="jump">קפיצה</button>
  <button data-k="punch">אגרוף</button><button data-k="kick">בעיטה</button><button data-k="special" style="border-color:#facc15;color:#fde68a">מיוחד</button><button data-k="block">חסימה</button>
 </div>
-<script src="heads.js?v=1798853700"></script>
+<script src="heads.js?v=1798857300"></script>
 <script>
 var MINISTERS=[
 {name:'ביבי נתניהו',role:'ראש ממשלה לשעבר',level:9,power:9,speed:5,hp:120,skin:0xf2c29b,hair:0x9ca3af,suit:0x1e293b,tie:0x2563eb,bw:1.28,bh:1.05,bd:1.24,mesh:{head:1,chest:1.08,hips:1.05,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Benjamin%20Netanyahu%2C%20February%202023%20(3x4%20cropped).jpg?width=400'},
@@ -702,17 +702,20 @@ function summonBombers(owner,opp){
  if(!scene||over||owner.dead||opp.dead)return;
  sfx('special');camShake=Math.max(camShake,6);
  var N=7;
+ var away=Math.atan2((owner.z||0)-(opp.z||0),owner.x-opp.x); /* spawn on far side of owner, never inside the enemy */
  for(var i=0;i<N;i++){
   var made=makeMini('bomb');
-  var ang=(i/N)*Math.PI*2;
-  var sx=owner.x+Math.cos(ang)*.9,sz=(owner.z||0)+Math.sin(ang)*.7;
+  var ang=away+(i-(N-1)/2)*.55;
+  var sx=owner.x+Math.cos(ang)*1.05,sz=(owner.z||0)+Math.sin(ang)*.85;
+  sx=Math.max(-5.4,Math.min(5.4,sx));sz=Math.max(-3.4,Math.min(3.4,sz));
+  if(Math.hypot(opp.x-sx,(opp.z||0)-sz)<1.3){sx=owner.x+Math.cos(away)*1.2;sz=(owner.z||0)+Math.sin(away)*.9}
   made.g.position.set(sx,0,sz);
-  var sc=.85+Math.random()*.3;
-  made.g.scale.set(.01,.01,.01);
+  var sc=1.05+Math.random()*.25;
+  made.g.scale.set(sc*.6,sc*.6,sc*.6);
   scene.add(made.g);
   bombers.push({g:made.g,armL:made.armL,armR:made.armR,legL:made.legL,legR:made.legR,
-   owner:owner,opp:opp,x:sx,z:sz,sc:sc,life:-i*14,maxLife:330,
-   ph:Math.random()*6.28,sp:.095+Math.random()*.03});
+   owner:owner,opp:opp,x:sx,z:sz,sc:sc,life:-i*10,maxLife:330,slot:i,
+   ph:Math.random()*6.28,sp:.085+Math.random()*.025});
  }
 }
 function explodeBomber(m){
@@ -767,19 +770,22 @@ function updateBombers(){
   m.g.visible=true;
   if(over||owner.dead||opp.dead){
    if(m.g.parent)m.g.parent.remove(m.g);bombers.splice(j,1);continue}
-  var dx=opp.x-m.x,dz=(opp.z||0)-m.z,dist=Math.hypot(dx,dz);
-  if(dist<.55||m.life>m.maxLife){ /* reached him (or fuse ran out): boom */
+  var ringA=m.slot/7*Math.PI*2;
+  var tx=opp.x+Math.cos(ringA)*.72,tz=(opp.z||0)+Math.sin(ringA)*.58;
+  var dx=tx-m.x,dz=tz-m.z,dist=Math.hypot(dx,dz);
+  var odist=Math.hypot(opp.x-m.x,(opp.z||0)-m.z);
+  if((dist<.18&&m.life>45)||m.life>m.maxLife){ /* reached the ring around him, visible first: boom */
    if(m.g.parent)m.g.parent.remove(m.g);
    bombers.splice(j,1);
    explodeBomber(m);
    if(over)return; /* knockout cleared the rest */
    continue}
-  m.x+=dx/dist*m.sp;m.z+=dz/dist*m.sp;
+  if(dist>.05){m.x+=dx/dist*Math.min(m.sp,dist);m.z+=dz/dist*Math.min(m.sp,dist)}
   m.x=Math.max(-5.6,Math.min(5.6,m.x));m.z=Math.max(-3.6,Math.min(3.6,m.z));
-  var grow=Math.min(1,m.life/10),s=m.sc*grow;
+  var grow=.6+.4*Math.min(1,m.life/6),s=m.sc*grow;
   m.g.scale.set(Math.max(.01,s),Math.max(.01,s),Math.max(.01,s));
   m.g.position.set(m.x,Math.abs(Math.sin(t*17+m.ph))*.13,m.z);
-  m.g.rotation.y=Math.atan2(dx,dz); /* face the run direction */
+  m.g.rotation.y=Math.atan2(opp.x-m.x,(opp.z||0)-m.z); /* face the enemy */
   var sw=Math.sin(t*18+m.ph);
   m.legL.rotation.x=sw*.95;m.legR.rotation.x=-sw*.95;
   m.armL.rotation.x=-sw*.85-.5;m.armR.rotation.x=sw*.85-.5;
