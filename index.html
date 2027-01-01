@@ -47,13 +47,13 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
   <select id="mode"><option value="bot">מול בוט</option><option value="2p">2 שחקנים</option></select>
  </div>
  <button id="startBtn">התחל קרב</button>
- <div style="color:#d6d3d1;font-size:14px;text-align:center">שחקן 1: A/D תנועה · W קפיצה · F אגרוף · G בעיטה · S חסימה<br>שחקן 2: חצים · , אגרוף · . בעיטה · חץ למטה חסימה · עכבר = מבט · ESC = השהייה</div>
+ <div style="color:#d6d3d1;font-size:14px;text-align:center">שחקן 1: A/D שמאל-ימין · W/S קדימה-אחורה · רווח קפיצה · F אגרוף · G בעיטה · E/Shift חסימה<br>שחקן 2: חצים לכל הכיוונים · , אגרוף · . בעיטה · / קפיצה · M חסימה · עכבר = מבט · ESC = השהייה</div>
 </div>
 <div class="hud" id="hud"><div class="bar"><b id="n1"></b><div class="hpwrap"><div class="hp" id="hp1"></div></div></div><div class="bar"><b id="n2"></b><div class="hpwrap"><div class="hp" id="hp2"></div></div></div></div>
 <div id="winText"><div id="winName"></div></div>
 <div id="pause"><h2 style="color:#facc15;font-size:40px;margin:0">השהייה</h2><button id="resumeBtn">המשך קרב</button><button id="lobbyBtn">חזרה ללובי</button></div>
 <div class="ctl" id="ctl">
- <button data-k="left">◀</button><button data-k="right">▶</button><button data-k="jump">▲</button>
+ <button data-k="left">◀</button><button data-k="fwd">קדימה</button><button data-k="back">אחורה</button><button data-k="right">▶</button><button data-k="jump">קפיצה</button>
  <button data-k="punch">אגרוף</button><button data-k="kick">בעיטה</button><button data-k="block">חסימה</button>
 </div>
 <script>
@@ -197,7 +197,7 @@ function makeFighterFallback(m,x,flip){
   box(head,.06,.012,.012,0x111111,0,.045,.19)}
  scene.add(root);
  return {m:m,root:root,body:body,head:head,armL:armL,armR:armR,legL:legL,legR:legR,
-  x:x,flip:flip,hp:100,vy:0,y:0,atk:0,atkType:'',block:false,cool:0,dead:false,fall:0,walk:0};
+  x:x,z:0,flip:flip,hp:100,vy:0,y:0,atk:0,atkType:'',block:false,cool:0,dead:false,fall:0,walk:0};
 }
 
 /* ---- real 3D businessman model (CC BY 4.0, vinish-models) ---- */
@@ -262,11 +262,11 @@ function attack(f,opp,type){
  f.atk=16;f.atkType=type;f.cool=type==='kick'?34:24;
  setTimeout(function(){
   if(paused||opp.dead)return;
-  if(Math.abs(f.x-opp.x)<1.75){
+  var adx=opp.x-f.x,adz=(opp.z||0)-(f.z||0),ad=Math.hypot(adx,adz);if(ad<1.75){
    var d=(type==='kick'?11:7)+f.m.power*.55;
    if(opp.block)d*=.25;
    opp.hp=Math.max(0,opp.hp-d);
-   opp.x+=f.flip?-.55:.55;updateHud();
+   if(ad>.01){opp.x+=adx/ad*.55;opp.z=(opp.z||0)+adz/ad*.55}updateHud();
    if(opp.hp<=0&&!over){over=true;opp.dead=true;
     document.getElementById('winName').textContent=f.m.name+' ניצח!';
     document.getElementById('winText').style.display='flex';
@@ -283,7 +283,7 @@ function backToLobby(){
  document.getElementById('lobby').style.display='flex';
 }
 addEventListener('keydown',function(e){
- keys[e.key.toLowerCase()]=true;
+ keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright','/'].includes(e.key.toLowerCase()))e.preventDefault();
  if(e.key==='Escape'&&started&&!over){paused=!paused;document.getElementById('pause').style.display=paused?'flex':'none'}
 });
 addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false});
@@ -323,10 +323,11 @@ document.getElementById('startBtn').onclick=function(){
  updateHud();over=false;paused=false;
  if(!started){started=true;animate()}else started=true;
 };
-function control(f,opp,l,r,j,p,k,bl){
+function control(f,opp,l,r,j,p,k,bl,fwd,back){
  f.block=!!bl&&!f.dead;
  var sp=(2.1+f.m.speed*.32)/60;
  if(l){f.x-=sp;f.walk+=.3} if(r){f.x+=sp;f.walk+=.3}
+ if(fwd){f.z=(f.z||0)-sp;f.walk+=.3} if(back){f.z=(f.z||0)+sp;f.walk+=.3}
  if(j&&f.y<=0)f.vy=.24;
  if(p)attack(f,opp,'punch'); if(k)attack(f,opp,'kick');
 }
@@ -336,31 +337,32 @@ function animate(){
  t+=.03;
  crowd.forEach(function(c){c.position.y+=Math.sin(t*5+c.userData.ph)*.006});
  var a=fighters[0],b=fighters[1],mode=document.getElementById('mode').value;
- control(a,b,keys.a||keys.touch_left,keys.d||keys.touch_right,keys.w||keys.touch_jump,
-   keys.f||keys.touch_punch,keys.g||keys.touch_kick,keys.s||keys.touch_block);
+ control(a,b,keys.a||keys.touch_left,keys.d||keys.touch_right,keys[' ']||keys.touch_jump,
+   keys.f||keys.touch_punch,keys.g||keys.touch_kick,keys.e||keys.shift||keys.touch_block,
+   keys.w||keys.touch_fwd,keys.s||keys.touch_back);
  if(mode==='2p'){
-  control(b,a,keys.arrowleft,keys.arrowright,keys.arrowup,keys[',']||keys.numpad1,keys['.']||keys.numpad2,keys.arrowdown);
+  control(b,a,keys.arrowleft,keys.arrowright,keys['/'],keys[',']||keys.numpad1,keys['.']||keys.numpad2,keys.m,keys.arrowup,keys.arrowdown);
  }else if(!b.dead&&!over){
-  var dx=a.x-b.x;
-  b.block=(a.atk>0&&Math.abs(dx)<2.4&&Math.random()<.78);
-  if(Math.abs(dx)>1.55){b.x+=Math.sign(dx)*.075;b.walk+=.3}
+  var dx=a.x-b.x,dz=(a.z||0)-(b.z||0),dist=Math.hypot(dx,dz);
+  b.block=(a.atk>0&&dist<2.4&&Math.random()<.78);
+  if(dist>1.55){b.x+=dx/dist*.075;b.z=(b.z||0)+dz/dist*.075;b.walk+=.3}
   else if(Math.random()<.09)attack(b,a,Math.random()<.45?'kick':'punch');
   if(Math.random()<.012&&b.y<=0)b.vy=.24;
-  if(a.atk>0&&Math.abs(dx)<1.7&&Math.random()<.05)b.x-=Math.sign(dx)*.8;
+  if(a.atk>0&&dist<1.7&&dist>.01&&Math.random()<.05){b.x-=dx/dist*.8;b.z=(b.z||0)-dz/dist*.8}
  }
  fighters.forEach(function(f){
-  f.x=Math.max(-5.6,Math.min(5.6,f.x));
+  f.x=Math.max(-5.6,Math.min(5.6,f.x));f.z=Math.max(-3.6,Math.min(3.6,f.z||0));
   f.vy-=.014;f.y=Math.max(0,f.y+f.vy);if(f.y===0)f.vy=0;
   f.cool=Math.max(0,f.cool-1);if(f.atk>0)f.atk--;
   var punch=f.atk>0&&f.atkType==='punch'?Math.sin((16-f.atk)/16*Math.PI):0;
   var kick=f.atk>0&&f.atkType==='kick'?Math.sin((16-f.atk)/16*Math.PI):0;
   var bob=f.dead?0:Math.abs(Math.sin(t*6+f.x))*.05;
-  f.root.position.set(f.x,f.y+bob,0);
-  f.root.rotation.y=(f.flip?-1:1)*Math.PI/2+punch*.25-kick*.15;
+  f.root.position.set(f.x,f.y+bob,f.z||0);
+  var foe=f===fighters[0]?fighters[1]:fighters[0];f.root.rotation.y=Math.atan2(foe.x-f.x,(foe.z||0)-(f.z||0))+punch*.25-kick*.15;
   if(f.dead){f.fall=Math.min(1,f.fall+.035);f.root.rotation.x=-f.fall*Math.PI/2;f.root.position.y=f.y+.25*f.fall}
   else f.root.rotation.x=0;
   if(f.glb){
-   var moving=Math.abs(f.x-(f.prevX==null?f.x:f.prevX))>.004;f.prevX=f.x;
+   var moving=Math.hypot(f.x-(f.prevX==null?f.x:f.prevX),(f.z||0)-(f.prevZ==null?(f.z||0):f.prevZ))>.004;f.prevX=f.x;f.prevZ=f.z||0;
    var want=f.dead?'Idle':(moving?'Walk':'Idle');
    if(f.actions&&f.actions[want]&&f.curAnim!==want){
      if(f.actions[f.curAnim])f.actions[f.curAnim].fadeOut(.18);
@@ -389,9 +391,9 @@ function animate(){
   f.head.rotation.y=Math.sin(t*2+f.x)*.08;
   }
  });
- var mid=(a.x+b.x)/2;
- camera.position.set(mid+Math.sin(camYaw)*9.5,3.4+camPitch*4,Math.cos(camYaw)*9.5);
- camera.lookAt(mid,1.45,0);
+ var mid=(a.x+b.x)/2,midZ=((a.z||0)+(b.z||0))/2;
+ camera.position.set(mid+Math.sin(camYaw)*9.5,3.4+camPitch*4,midZ+Math.cos(camYaw)*9.5);
+ camera.lookAt(mid,1.45,midZ);
  renderer.render(scene,camera);
 }
 </script></body></html>
