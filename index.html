@@ -53,7 +53,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798842600';
+</style></head><body><script>var GAME_VERSION='1798843600';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -202,12 +202,12 @@ function refreshCards(){
  var el=document.getElementById('cards');
 /* fixed special-move type per minister: slam=knocked flat in the ring, fence=launched to the fence,
    out=launched out of the ring, then climbs back in over the ropes */
-var SPECIAL_TYPE={'ביבי נתניהו':'slam','אריה דרעי':'slam','משה גפני':'slam','מנסור עבאס':'slam','איימן עודה':'slam','טלי גוטליב':'slam',
+var SPECIAL_TYPE={'ביבי נתניהו':'summon','אריה דרעי':'slam','משה גפני':'slam','מנסור עבאס':'slam','איימן עודה':'slam','טלי גוטליב':'slam',
 'איתמר בן גביר':'fence','בצלאל סמוטריץ׳':'fence','ישראל כץ':'fence','מירי רגב':'fence','גדעון סער':'fence','אחמד טיבי':'fence',
 'גדי אייזנקוט':'out','יאיר לפיד':'out','נפתלי בנט':'out','בני גנץ':'out','אביגדור ליברמן':'out','יאיר גולן':'out'};
-var SPECIAL_LABEL={slam:'מיוחד: מפיל לרצפה',fence:'מיוחד: מעיף לגדר',out:'מיוחד: מעיף החוצה'};
+var SPECIAL_LABEL={slam:'מיוחד: מפיל לרצפה',fence:'מיוחד: מעיף לגדר',out:'מיוחד: מעיף החוצה',summon:'מיוחד: מזמן חרדים קטנים'};
  MINISTERS.forEach(function(m,i){var d=document.createElement('div');d.className='card';
-  d.innerHTML='<div class="pickBadge"></div><img src="'+m.photo+'" alt="'+m.name+'"><b>'+m.name+'</b><div style="color:#fde68a;font-size:11px">'+(m.role||'')+' · רמה '+(m.level||1)+'</div><div>כוח '+m.power+' · מהירות '+m.speed+' · חיים '+(m.hp||100)+'</div>';
+  d.innerHTML='<div class="pickBadge"></div><img src="'+m.photo+'" alt="'+m.name+'"><b>'+m.name+'</b><div style="color:#fde68a;font-size:11px">'+(m.role||'')+' · רמה '+(m.level||1)+'</div><div>כוח '+m.power+' · מהירות '+m.speed+' · חיים '+(m.hp||100)+'</div><div style="color:#fca5a5;font-size:11px">'+(SPECIAL_LABEL[SPECIAL_TYPE[m.name]]||'')+'</div>';
   d.onclick=function(){if(pickTarget==='mine')chosen=i;else chosenBot=i;refreshCards()};
   el.appendChild(d);});
  document.getElementById('pickMine').onclick=function(){pickTarget='mine';refreshCards()};
@@ -217,7 +217,7 @@ var SPECIAL_LABEL={slam:'מיוחד: מפיל לרצפה',fence:'מיוחד: מ�
 document.getElementById('playBtn').onclick=function(){document.getElementById('splash').style.display='none';document.getElementById('lobby').style.display='flex'};
 
 /* ---------- 3D ---------- */
-var scene,camera,renderer,fighters=[],keys={},started=false,paused=false,t=0,crowd=[],crowdBuilt=false,camYaw=0,camPitch=0,camDist=7.6,over=false,camShake=0,ko=[0,0],koTimer=null,matchId=0;
+var scene,camera,renderer,fighters=[],keys={},started=false,paused=false,t=0,crowd=[],crowdBuilt=false,camYaw=0,camPitch=0,camDist=7.6,over=false,camShake=0,ko=[0,0],koTimer=null,matchId=0,minis=[];
 function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.75:r,metalness:.08})}
 function box(parent,w,h,d,c,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
 function cyl(parent,rt,rb,h,c,x,y,z){var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,14),mat(c));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
@@ -630,6 +630,144 @@ function flashHit(f){try{f.root.traverse(function(o){if(o.isMesh&&o.material&&o.
  if(o.userData._em==null)o.userData._em=o.material.emissive.getHex();
  o.material=o.material.clone();o.material.emissive=new THREE.Color(0xff2222);
  setTimeout(function(){if(o.material.emissive)o.material.emissive.setHex(o.userData._em||0)},130)}})}catch(e){}}
+
+/* ---- Bibi special: summon a swarm of little Haredim who mob the opponent ---- */
+function clearMinis(){
+ minis.forEach(function(m){if(m.g.parent)m.g.parent.remove(m.g);
+  m.g.traverse(function(o){if(o.geometry)o.geometry.dispose();
+   if(o.material&&o.material.dispose)o.material.dispose()})});
+ minis=[];
+}
+function makeMini(){
+ var g=new THREE.Group();
+ var skins=[0xf2c29b,0xe8b48c,0xf6cfae,0xd9a066];
+ var skin=skins[Math.floor(Math.random()*skins.length)];
+ var black=0x111111;
+ function leg(side){
+  var hip=new THREE.Group();hip.position.set(.07*side,.30,0);g.add(hip);
+  box(hip,.09,.30,.10,black,0,-.15,0);
+  box(hip,.10,.05,.17,0x000000,0,-.30,.035);
+  return hip;
+ }
+ var legL=leg(1),legR=leg(-1);
+ box(g,.30,.34,.19,black,0,.47,0);
+ box(g,.13,.26,.02,0xf8fafc,0,.49,.10);
+ box(g,.05,.20,.02,0x1f2937,0,.47,.115);
+ function arm(side){
+  var sh=new THREE.Group();sh.position.set(.19*side,.60,0);g.add(sh);
+  box(sh,.08,.28,.09,black,0,-.13,0);
+  sph(sh,.05,skin,0,-.30,0);
+  return sh;
+ }
+ var armL=arm(1),armR=arm(-1);
+ sph(g,.13,skin,0,.78,0);
+ var beard=sph(g,.105,0x1a120b,0,.70,.045);beard.scale.set(1,.95,.85);
+ box(g,.035,.20,.035,0x1a120b,.135,.68,.02);
+ box(g,.035,.20,.035,0x1a120b,-.135,.68,.02);
+ cyl(g,.20,.20,.025,black,0,.895,0);
+ cyl(g,.125,.13,.15,black,0,.975,0);
+ g.traverse(function(o){if(o.isMesh)o.castShadow=true});
+ return {g:g,armL:armL,armR:armR,legL:legL,legR:legR};
+}
+function summonMinis(owner,opp){
+ if(!scene||over||owner.dead||opp.dead)return;
+ sfx('special');camShake=Math.max(camShake,6);
+ var N=9;
+ for(var i=0;i<N;i++){
+  var made=makeMini();
+  var ang=(i/N)*Math.PI*2;
+  var sx=owner.x+Math.cos(ang)*.9,sz=(owner.z||0)+Math.sin(ang)*.7;
+  made.g.position.set(sx,0,sz);
+  var sc=.85+Math.random()*.3;
+  made.g.scale.set(.01,.01,.01);
+  scene.add(made.g);
+  minis.push({g:made.g,armL:made.armL,armR:made.armR,legL:made.legL,legR:made.legR,
+   owner:owner,opp:opp,x:sx,z:sz,slot:ang,sc:sc,
+   life:0,maxLife:330,hitT:20+i*6,ph:Math.random()*6.28,sp:.075+Math.random()*.03});
+ }
+}
+function knockout(f,opp){
+ if(over)return;
+ over=true;opp.dead=true;opp.fly=null;opp.climb=null;opp.climbWait=0;
+ clearMinis();
+ var scorer=f===fighters[0]?0:1;if(f._kaplanWin)ko[scorer]=2;ko[scorer]++;updateHud();
+ var mid=matchId;
+ if(ko[scorer]>=3){
+  document.getElementById('winName').textContent='!FACEBREAKER';
+  document.getElementById('winSub').textContent=f._kahanaWin?'כהנא צדק':f.m.name+' ניצח סופית!';
+  document.getElementById('loserFace').src=opp.m.photo;
+  document.getElementById('faceWrap').style.display='block';
+  document.getElementById('winText').style.display='flex';sfx('win');sfx('crash');
+  koTimer=setTimeout(function(){if(mid===matchId)backToLobby()},4200);
+ }else{
+  document.getElementById('winName').textContent='נוקאוט! '+f.m.name+' '+ko[scorer]+'/3';document.getElementById('winSub').textContent='';document.getElementById('faceWrap').style.display='none';
+  document.getElementById('winText').style.display='flex';sfx('crash');
+  koTimer=setTimeout(function(){
+   if(mid!==matchId||!started)return;
+   clearMinis();
+   fighters.forEach(function(g,i){
+    g.hp=g.maxHp||100;g.shield=50;g.x=i?2.4:-2.4;g.z=0;g.y=0;g.vy=0;
+    g.dead=false;g.fall=0;g.atk=0;g.cool=0;g.specCool=0;g.stun=0;
+    g.fly=null;g.climb=null;g.climbWait=0;g.downT=0;g.kbX=0;g.kbZ=0;g.block=false;g.hitT=0;
+    g.lastHitAt=Date.now();g.root.rotation.x=0;g.root.position.set(g.x,0,0);
+   });
+   document.getElementById('winText').style.display='none';
+   updateHud();over=false;
+  },2600);
+ }
+}
+function updateMinis(){
+ if(!minis.length)return;
+ for(var i=minis.length-1;i>=0;i--){
+  var m=minis[i];m.life++;
+  var opp=m.opp,owner=m.owner;
+  var remain=m.maxLife-m.life;
+  var grow=Math.min(1,m.life/10);
+  var shrink=remain<36?Math.max(0,remain/36):1;
+  var s=m.sc*grow*shrink;
+  m.g.scale.set(Math.max(.01,s),Math.max(.01,s),Math.max(.01,s));
+  if(remain<=0||over||owner.dead||opp.dead){
+   if(m.g.parent)m.g.parent.remove(m.g);
+   m.g.traverse(function(o){if(o.geometry)o.geometry.dispose();
+    if(o.material&&o.material.dispose)o.material.dispose()});
+   minis.splice(i,1);continue;
+  }
+  var tx=opp.x+Math.cos(m.slot+t*.7)*.62;
+  var tz=(opp.z||0)+Math.sin(m.slot+t*.7)*.55;
+  var dx=tx-m.x,dz=tz-m.z,dist=Math.hypot(dx,dz);
+  var running=dist>.12;
+  if(running){m.x+=dx/dist*Math.min(m.sp,dist);m.z+=dz/dist*Math.min(m.sp,dist)}
+  m.x=Math.max(-5.5,Math.min(5.5,m.x));m.z=Math.max(-3.5,Math.min(3.5,m.z));
+  var hop=running?Math.abs(Math.sin(t*16+m.ph))*.16:Math.abs(Math.sin(t*13+m.ph))*.30;
+  m.g.position.set(m.x,hop+(remain<36?(36-remain)*.012:0),m.z);
+  m.g.rotation.y=Math.atan2(opp.x-m.x,(opp.z||0)-m.z);
+  var sw=Math.sin(t*(running?17:15)+m.ph);
+  m.legL.rotation.x=running?sw*.9:sw*.35;
+  m.legR.rotation.x=running?-sw*.9:-sw*.35;
+  if(running){m.armL.rotation.x=-sw*.8-.4;m.armR.rotation.x=sw*.8-.4}
+  else{m.armL.rotation.x=-1.5+Math.max(0,sw)*1.1;m.armR.rotation.x=-1.5+Math.max(0,-sw)*1.1}
+  if(!running&&remain>36){
+   m.hitT--;
+   if(m.hitT<=0){
+    m.hitT=52;
+    var d=.75;
+    if(document.getElementById('mode').value==='bot'&&owner===fighters[1])d*=.62;
+    if(opp.block)d*=.25;
+    opp.lastHitAt=Date.now();
+    var hadShield=opp.shield>0;
+    if(opp.shield>0){var sd=d*.55;
+     if(opp.shield>=sd)opp.shield-=sd;
+     else{var rem=d-opp.shield/.55;opp.shield=0;opp.hp=Math.max(0,opp.hp-rem)}}
+    else opp.hp=Math.max(0,opp.hp-d);
+    if(hadShield&&opp.shield<=0)sfx('shieldbreak');
+    if(Math.random()<.3){sfx(opp.block?'block':'hit');opp.hitT=Math.max(opp.hitT,5);flashHit(opp)}
+    opp.recoilT=Math.max(opp.recoilT||0,5);
+    updateHud();
+    if(opp.hp<=0){knockout(owner,opp);return}
+   }
+  }
+ }
+}
 function attack(f,opp,type){
  if(f.cool>0||f.atk>0||f.dead||over||f.stun>0||f.fly||f.downT>0||f.climb||f.climbWait)return;
  if(type==='special'&&f.specCool>0)return;
@@ -639,6 +777,11 @@ function attack(f,opp,type){
  f.cool=Math.round((spec?55:(type==='kick'?58:34))*10/(5+f.m.speed)); /* faster minister = faster attacks */
  if(spec)f.specCool=600; /* 10s special cooldown */
  sfx(type);
+ if(spec&&f.m.name==='ביבי נתניהו'){
+  var mid2=matchId;
+  setTimeout(function(){if(mid2===matchId&&started&&!f.dead&&!opp.dead)summonMinis(f,opp)},380);
+  return;
+ }
  var lx=opp.x-f.x,lz=(opp.z||0)-(f.z||0),ld=Math.hypot(lx,lz);
  /* real step-in: close to fist-to-face / foot-to-body distance over ~12 frames,
     so the strike visibly lands instead of swinging in the air */
@@ -699,34 +842,11 @@ function attack(f,opp,type){
     opp.x+=ux*.12;opp.z=(opp.z||0)+uz*.12;
    }
    updateHud();
-   if(opp.hp<=0&&!over){over=true;opp.dead=true;opp.fly=null;opp.climb=null;opp.climbWait=0;
-    var scorer=f===fighters[0]?0:1;if(f._kaplanWin)ko[scorer]=2;ko[scorer]++;updateHud();
-    var mid=matchId;
-    if(ko[scorer]>=3){
-     document.getElementById('winName').textContent='!FACEBREAKER';
-     document.getElementById('winSub').textContent=f._kahanaWin?'כהנא צדק':f.m.name+' ניצח סופית!';
-     document.getElementById('loserFace').src=opp.m.photo;
-     document.getElementById('faceWrap').style.display='block';
-     document.getElementById('winText').style.display='flex';sfx('win');sfx('crash');
-     koTimer=setTimeout(function(){if(mid===matchId)backToLobby()},4200);
-    }else{
-     document.getElementById('winName').textContent='נוקאוט! '+f.m.name+' '+ko[scorer]+'/3';document.getElementById('winSub').textContent='';document.getElementById('faceWrap').style.display='none';
-     document.getElementById('winText').style.display='flex';sfx('crash');
-     koTimer=setTimeout(function(){
-      if(mid!==matchId||!started)return;
-      fighters.forEach(function(g,i){
-       g.hp=g.maxHp||100;g.shield=50;g.x=i?2.4:-2.4;g.z=0;g.y=0;g.vy=0;
-       g.dead=false;g.fall=0;g.atk=0;g.cool=0;g.specCool=0;g.stun=0;
-       g.fly=null;g.climb=null;g.climbWait=0;g.downT=0;g.kbX=0;g.kbZ=0;g.block=false;g.hitT=0;
-       g.lastHitAt=Date.now();g.root.rotation.x=0;g.root.position.set(g.x,0,0);
-      });
-      document.getElementById('winText').style.display='none';
-      updateHud();over=false;
-     },2600);
-    }}
+   if(opp.hp<=0&&!over)knockout(f,opp);
   }},Math.round((spec?430:(type==='kick'?380:300))*10/(5+f.m.speed)));
 }
 function backToLobby(){
+ clearMinis();
  matchId++;if(koTimer){clearTimeout(koTimer);koTimer=null}
  if(document.exitPointerLock)document.exitPointerLock();
  started=false;over=false;paused=false;
@@ -782,7 +902,7 @@ document.getElementById('startBtn').onclick=function(){
  fighters=[makeFighter(MINISTERS[chosen],-2.4,false),makeFighter(MINISTERS[chosenBot],2.4,true)];
  document.getElementById('n1').textContent=fighters[0].m.name;
  document.getElementById('n2').textContent=fighters[1].m.name;
- ko=[0,0];matchId++;if(koTimer){clearTimeout(koTimer);koTimer=null}updateHud();over=false;paused=false;
+ clearMinis();ko=[0,0];matchId++;if(koTimer){clearTimeout(koTimer);koTimer=null}updateHud();over=false;paused=false;
  if(!started){started=true;animate()}else started=true;
 };
 function control(f,opp,l,r,j,p,k,bl,fwd,back,sp2){
@@ -979,6 +1099,7 @@ function animate(){
   f.head.rotation.y=Math.sin(t*2+f.x)*.08;
   }
  });
+ updateMinis();
  var mid=(a.x+b.x)/2,midZ=((a.z||0)+(b.z||0))/2;
  var shx=0,shy=0;
  if(camShake>0){camShake--;shx=(Math.random()-.5)*.09*camShake;shy=(Math.random()-.5)*.07*camShake}
