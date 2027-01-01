@@ -40,7 +40,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798829700';
+</style></head><body><script>var GAME_VERSION='1798830100';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -64,6 +64,11 @@ document.body.appendChild(d);});}}catch(e){}</script>
   <select id="mode"><option value="bot">מול בוט</option><option value="2p">2 שחקנים</option></select>
  </div>
  <button id="startBtn">התחל קרב</button>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center">
+  <input id="couponCode" type="text" placeholder="קוד קופון" style="background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8px;padding:10px;font-weight:900;font-family:inherit;text-align:center">
+  <button id="couponBtn" style="background:linear-gradient(#fde68a,#f59e0b);color:#431407;font-size:16px;padding:10px 22px">מימוש קוד קופון</button>
+ </div>
+ <div id="couponMsg" style="color:#fde68a;font-size:16px;min-height:20px;text-align:center"></div>
  <div style="color:#d6d3d1;font-size:14px;text-align:center">שחקן 1: A/D שמאל-ימין · W/S קדימה-אחורה · רווח קפיצה · F אגרוף · G בעיטה · R מכה מיוחדת · E/Shift חסימה<br>שחקן 2: חצים לכל הכיוונים · , אגרוף · . בעיטה · N מכה מיוחדת · / קפיצה · M חסימה · עכבר = מבט · ESC = השהייה</div>
 </div>
 <div class="hud" id="hud"><div class="bar"><b id="n1"></b><span class="ko" id="ko1" title="נוקאוטים"></span><div class="shwrap"><div class="sh" id="sh1"></div></div><div class="hpwrap"><div class="hp" id="hp1"></div></div></div><div class="bar"><b id="n2"></b><span class="ko" id="ko2" title="נוקאוטים"></span><div class="shwrap"><div class="sh" id="sh2"></div></div><div class="hpwrap"><div class="hp" id="hp2"></div></div></div></div>
@@ -95,6 +100,13 @@ var MINISTERS=[
 {name:'מנסור עבאס',role:'יו"ר רע"ם',level:6,power:6,speed:6,hp:100,skin:0xd9a066,hair:0x111827,suit:0x1f2937,tie:0x059669,beard:1,bw:1.0,bh:1.0,bd:1.0,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf0fdf4},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Mansour%20Abbas%2C%20April%203%202023%20%28cropped%29.jpg?width=400'},
 {name:'איימן עודה',role:'יו"ר חד"ש',level:6,power:6,speed:6,hp:100,skin:0xd9a066,hair:0x6b7280,suit:0x27272a,tie:0x991b1b,bw:0.92,bh:1.02,bd:0.9,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Ayman%20Odeh%20%28portrait%29.jpg?width=400'}];
 var chosen=0,chosenBot=1;
+var kaplanCoupon=false,kaplanActive=false; /* coupon: armed for the next battle only */
+document.getElementById('couponBtn').onclick=function(){
+ var code=document.getElementById('couponCode').value.trim();
+ var msg=document.getElementById('couponMsg');
+ if(code==='קפלן'){kaplanCoupon=true;msg.textContent='הקוד הופעל! בקרב הבא מכה אחת של בן גביר נגד טיבי/עבאס/עודה מנצחת מיד';}
+ else{msg.textContent='קוד לא תקין';}
+};
 
 /* ---- loading screen: enter the splash only when EVERY file is fully loaded ---- */
 var LOAD_TOTAL=29,loadCount=0,loadSeen={};
@@ -465,6 +477,8 @@ function attack(f,opp,type){
    var d=spec?24+f.m.power:((type==='kick'?18:8)+f.m.power*(type==='kick'?.85:.55));
    if(document.getElementById('mode').value==='bot'&&f===fighters[1])d*=.62; /* weaker bot */
    var wasBlock=opp.block;
+   var kaplanHit=kaplanActive&&f.m.name==='איתמר בן גביר'&&['אחמד טיבי','מנסור עבאס','איימן עודה'].indexOf(opp.m.name)>=0;
+   if(kaplanHit){d=9999;wasBlock=false;f._kaplanWin=true;kaplanActive=false}
    if(wasBlock)d*=.25;
    opp.lastHitAt=Date.now();sfx(wasBlock?'block':'hit');
    var hadShield=opp.shield>0;
@@ -498,7 +512,7 @@ function attack(f,opp,type){
    }
    updateHud();
    if(opp.hp<=0&&!over){over=true;opp.dead=true;opp.fly=null;
-    var scorer=f===fighters[0]?0:1;ko[scorer]++;updateHud();
+    var scorer=f===fighters[0]?0:1;if(f._kaplanWin)ko[scorer]=2;ko[scorer]++;updateHud();
     var mid=matchId;
     if(ko[scorer]>=3){
      document.getElementById('winName').textContent=f.m.name+' ניצח סופית!';
@@ -557,6 +571,7 @@ addEventListener('mousemove',function(e){
 addEventListener('resize',function(){if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}});
 
 document.getElementById('startBtn').onclick=function(){
+ kaplanActive=kaplanCoupon;kaplanCoupon=false;
  document.getElementById('lobby').style.display='none';
  document.getElementById('hud').style.display='flex';
  document.getElementById('ctl').style.display='flex';
