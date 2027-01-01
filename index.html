@@ -115,12 +115,51 @@ makeCards(document.getElementById('botCards'),1,function(i){chosenBot=i});
 document.getElementById('playBtn').onclick=function(){document.getElementById('splash').style.display='none';document.getElementById('lobby').style.display='flex'};
 
 /* ---------- 3D ---------- */
-var scene,camera,renderer,fighters=[],keys={},started=false,paused=false,t=0,crowd=[],camYaw=0,camPitch=0,over=false,camShake=0;
+var scene,camera,renderer,fighters=[],keys={},started=false,paused=false,t=0,crowd=[],crowdBuilt=false,camYaw=0,camPitch=0,over=false,camShake=0;
 function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.75:r,metalness:.08})}
 function box(parent,w,h,d,c,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
 function cyl(parent,rt,rb,h,c,x,y,z){var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,14),mat(c));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
 function sph(parent,r,c,x,y,z){var m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),typeof c==='object'?c:mat(c,.6));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
 
+/* real-model crowd: clones of the embedded man/woman GLB, tinted clothes,
+   no shadows and no mixers (cheap), bouncing + waving arms to cheer */
+function buildCrowd(){
+ if(crowdBuilt||!scene||(!glbMan&&!glbWoman))return;
+ crowdBuilt=true;crowd=[];
+ var palette=[0xdc2626,0x2563eb,0x16a34a,0xf59e0b,0x9333ea,0xec4899,0x0ea5e9,0xf8fafc,0x111827,0xea580c,0x65a30d,0x0d9488];
+ var skins=[0xf2c29b,0xe8b48c,0xd9a066,0xb97a4e,0x8d5a33,0xf6cfae];
+ var hairs=[0x111827,0x451a03,0x78350f,0x9ca3af,0xd1d5db,0x000000];
+ function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+ for(var row=0;row<4;row++)for(var i=0;i<18;i++){
+  var a=(i/18)*Math.PI*2+row*.17;
+  if(Math.sin(a)>.55)continue; /* keep the camera side clear */
+  var female=Math.random()<.4;
+  var src=female?(glbWoman||glbMan):(glbMan||glbWoman);
+  if(!src)continue;
+  var rad=10.6+row*1.65;
+  var g=new THREE.Group();
+  var gx=Math.cos(a)*rad,gz=Math.sin(a)*rad*.72-2,gy=.15+row*.88;
+  g.position.set(gx,gy,gz);g.lookAt(0,gy,0);
+  var inner=new THREE.Group();g.add(inner);
+  var model=THREE.SkeletonUtils.clone(src.scene);
+  var sc=(female?1.02:.96)+Math.random()*.14;
+  model.scale.set(sc,sc,sc);
+  var clothes=pick(palette),clothes2=pick(palette),skinC=pick(skins),hairC=pick(hairs);
+  model.traverse(function(o){if(o.isMesh){o.castShadow=false;o.receiveShadow=false;
+   if(o.material){o.material=o.material.clone();
+    if(/^Suit_/.test(o.material.name))o.material.color=new THREE.Color(clothes);
+    else if(/^Shirt_/.test(o.material.name))o.material.color=new THREE.Color(clothes2);
+    else if(/^Tie_/.test(o.material.name))o.material.color=new THREE.Color(pick(palette));
+    else if(/^Hair_/.test(o.material.name))o.material.color=new THREE.Color(hairC);
+    else if(/^Skin_/.test(o.material.name))o.material.color=new THREE.Color(0xffffff).lerp(new THREE.Color(skinC),.6);
+   }}});
+  var bones={};model.traverse(function(o){if(o.isBone)bones[o.name]=o});
+  inner.add(model);scene.add(g);
+  crowd.push({g:g,inner:inner,armR:bones.UpperArm_R,armL:bones.UpperArm_L,
+   foreR:bones.LowerArm_R,foreL:bones.LowerArm_L,
+   baseY:gy,ph:Math.random()*6.28,sp:2.4+Math.random()*2.2,amp:.1+Math.random()*.16});
+ }
+}
 function buildArena(type){
  scene.background=new THREE.Color([0x0b1e4b,0x050505,0x2a0a02][type]);
  scene.fog=new THREE.Fog(scene.background,18,46);
@@ -136,15 +175,14 @@ function buildArena(type){
   [[0,-4.2,12.4,0],[0,4.2,12.4,0]].forEach(function(r){var m=cyl(scene,.035,.035,r[2],c,r[0],y,r[1]);m.rotation.z=Math.PI/2});
   [[-6.2,0],[6.2,0]].forEach(function(r){var m=cyl(scene,.035,.035,8.4,c,r[0],y,r[1]);m.rotation.x=Math.PI/2});
  });
- /* crowd tiers */
- crowd=[];
- for(var row=0;row<4;row++)for(var i=0;i<34;i++){
-  var a=(i/34)*Math.PI*2,rad=11+row*1.7;
-  var p=new THREE.Group();p.position.set(Math.cos(a)*rad,.4+row*.85,Math.sin(a)*rad*.72-2);
-  var col=new THREE.Color().setHSL(Math.random(),.75,.55).getHex();
-  box(p,.42,.62,.3,col,0,.35,0);sph(p,.19,0xf2c29b,0,.86,0);
-  p.userData.ph=Math.random()*6;scene.add(p);crowd.push(p);
+ /* crowd stands + real-model crowd (built once the GLB is parsed) */
+ crowd=[];crowdBuilt=false;
+ for(var tr=0;tr<4;tr++){
+  var stand=box(scene,26,.22,1.7,0x1e293b,0,.02+tr*.88,-9.6-tr*1.55);stand.castShadow=false;
+  var standL=box(scene,1.7,.22,15,0x1e293b,-11.8-tr*1.55,.02+tr*.88,-2);standL.castShadow=false;
+  var standR=box(scene,1.7,.22,15,0x1e293b,11.8+tr*1.55,.02+tr*.88,-2);standR.castShadow=false;
  }
+ buildCrowd();
  /* backdrop pillars / flags */
  for(var k=-2;k<=2;k++){box(scene,.5,7,.5,0x1e3a8a,k*4.4,3.5,-9.5);box(scene,1.5,.9,.06,k%2?0xf8fafc:0x2563eb,k*4.4,6.4,-9.2)}
 }
@@ -243,7 +281,7 @@ function parseGlb(b64,cb){
   var bin=atob(b64),buf=new ArrayBuffer(bin.length),u=new Uint8Array(buf);
   for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   new THREE.GLTFLoader().parse(buf,'',function(g){cb({scene:g.scene,clips:g.animations});
-   if(started&&fighters.length)fighters.forEach(function(f){if(!f.glb)attachGlb(f)})},
+   if(started&&fighters.length)fighters.forEach(function(f){if(!f.glb)attachGlb(f)});if(scene&&started)buildCrowd()},
    function(){});
  }catch(e){}
 }
@@ -429,7 +467,16 @@ function animate(){
  requestAnimationFrame(animate);
  if(!started||paused||!scene)return;
  t+=.03;
- crowd.forEach(function(c){c.position.y+=Math.sin(t*5+c.userData.ph)*.006});
+ crowd.forEach(function(c){
+  c.g.position.y=c.baseY+Math.abs(Math.sin(t*c.sp+c.ph))*c.amp;
+  c.inner.rotation.z=Math.sin(t*c.sp+c.ph)*.07;
+  c.inner.rotation.y=Math.sin(t*1.7+c.ph)*.18;
+  var wave=Math.sin(t*c.sp*1.6+c.ph)*.45;
+  if(c.armR){c.armR.rotation.z=-2.55+wave;c.armR.rotation.x=-.3}
+  if(c.armL){c.armL.rotation.z=2.55-wave;c.armL.rotation.x=-.3}
+  if(c.foreR)c.foreR.rotation.x=-.4+wave*.6;
+  if(c.foreL)c.foreL.rotation.x=-.4-wave*.6;
+ });
  var a=fighters[0],b=fighters[1],mode=document.getElementById('mode').value;
  control(a,b,keys.a||keys.touch_left,keys.d||keys.touch_right,keys[' ']||keys.touch_jump,
    keys.f||keys.touch_punch,keys.g||keys.touch_kick,keys.e||keys.shift||keys.touch_block,
