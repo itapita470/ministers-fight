@@ -40,7 +40,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798830200';
+</style></head><body><script>var GAME_VERSION='1798830300';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -105,7 +105,7 @@ document.getElementById('couponBtn').onclick=function(){
  var code=document.getElementById('couponCode').value.trim();
  var msg=document.getElementById('couponMsg');
  if(code==='קפלן'){kaplanCoupon=true;msg.textContent='הקוד הופעל! בקרב הבא מכה אחת של בן גביר נגד טיבי/עבאס/עודה מנצחת מיד';}
- else if(code==='פרוסקי'){prosCoupon=true;msg.textContent='הקוד הופעל! בקרב הבא מכה אחת נגד בן גביר/סמוטריץ׳/דרעי/גפני/גוטליב מנצחת מיד';}
+ else if(code==='פרוסקי'){prosCoupon=true;msg.textContent='הקוד הופעל! בקרב הבא מכה אחת של ליברמן נגד בן גביר/סמוטריץ׳/דרעי/גפני/גוטליב מנצחת מיד';}
  else{msg.textContent='קוד לא תקין';}
 };
 
@@ -478,7 +478,7 @@ function attack(f,opp,type){
    var d=spec?24+f.m.power:((type==='kick'?18:8)+f.m.power*(type==='kick'?.85:.55));
    if(document.getElementById('mode').value==='bot'&&f===fighters[1])d*=.62; /* weaker bot */
    var wasBlock=opp.block;
-   var kaplanHit=(kaplanActive&&f.m.name==='איתמר בן גביר'&&['אחמד טיבי','מנסור עבאס','איימן עודה'].indexOf(opp.m.name)>=0)||(prosActive&&['איתמר בן גביר','בצלאל סמוטריץ׳','אריה דרעי','משה גפני','טלי גוטליב'].indexOf(opp.m.name)>=0);
+   var kaplanHit=(kaplanActive&&f.m.name==='איתמר בן גביר'&&['אחמד טיבי','מנסור עבאס','איימן עודה'].indexOf(opp.m.name)>=0)||(prosActive&&f.m.name==='אביגדור ליברמן'&&['איתמר בן גביר','בצלאל סמוטריץ׳','אריה דרעי','משה גפני','טלי גוטליב'].indexOf(opp.m.name)>=0);
    if(kaplanHit){d=9999;wasBlock=false;f._kaplanWin=true;kaplanActive=false;prosActive=false}
    if(wasBlock)d*=.25;
    opp.lastHitAt=Date.now();sfx(wasBlock?'block':'hit');
