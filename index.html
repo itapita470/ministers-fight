@@ -40,7 +40,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798831000';
+</style></head><body><script>var GAME_VERSION='1798831100';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -481,8 +481,9 @@ function attack(f,opp,type){
    var d=spec?24+f.m.power:((type==='kick'?18:8)+f.m.power*(type==='kick'?.85:.55));
    if(document.getElementById('mode').value==='bot'&&f===fighters[1])d*=.62; /* weaker bot */
    var wasBlock=opp.block;
-   var kaplanHit=(kaplanActive&&f.m.name==='איתמר בן גביר'&&['אחמד טיבי','מנסור עבאס','איימן עודה'].indexOf(opp.m.name)>=0)||(prosActive&&f.m.name==='אביגדור ליברמן'&&['איתמר בן גביר','בצלאל סמוטריץ׳','אריה דרעי','משה גפני','טלי גוטליב'].indexOf(opp.m.name)>=0);
-   if(kaplanHit){d=9999;wasBlock=false;f._kaplanWin=true;kaplanActive=false;prosActive=false}
+   var kahanaHit=kaplanActive&&f.m.name==='איתמר בן גביר'&&['אחמד טיבי','מנסור עבאס','איימן עודה'].indexOf(opp.m.name)>=0;
+   var kaplanHit=kahanaHit||(prosActive&&f.m.name==='אביגדור ליברמן'&&['איתמר בן גביר','בצלאל סמוטריץ׳','אריה דרעי','משה גפני','טלי גוטליב'].indexOf(opp.m.name)>=0);
+   if(kaplanHit){d=9999;wasBlock=false;f._kaplanWin=true;if(kahanaHit)f._kahanaWin=true;kaplanActive=false;prosActive=false}
    if(wasBlock)d*=.25;
    opp.lastHitAt=Date.now();sfx(wasBlock?'block':'hit');
    var hadShield=opp.shield>0;
@@ -519,7 +520,7 @@ function attack(f,opp,type){
     var scorer=f===fighters[0]?0:1;if(f._kaplanWin)ko[scorer]=2;ko[scorer]++;updateHud();
     var mid=matchId;
     if(ko[scorer]>=3){
-     document.getElementById('winName').textContent=f.m.name+' ניצח סופית!';
+     document.getElementById('winName').textContent=f._kahanaWin?'כהנא צדק':f.m.name+' ניצח סופית!';
      document.getElementById('winText').style.display='flex';sfx('win');
      koTimer=setTimeout(function(){if(mid===matchId)backToLobby()},3000);
     }else{
