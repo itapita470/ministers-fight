@@ -53,7 +53,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798841500';
+</style></head><body><script>var GAME_VERSION='1798842600';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -414,6 +414,36 @@ if(window.GLB_GAFNIHEAD_B64)parseGlb(GLB_GAFNIHEAD_B64,function(g){glbGafniHead=
 if(window.GLB_GOLANHEAD_B64)parseGlb(GLB_GOLANHEAD_B64,function(g){glbGolanHead=g},'golanhead');
 if(window.GLB_REGEVHEAD_B64)parseGlb(GLB_REGEVHEAD_B64,function(g){glbRegevHead=g},'regevhead');
 if(window.GLB_KATZHEAD_B64)parseGlb(GLB_KATZHEAD_B64,function(g){glbKatzHead=g},'katzhead');
+var _hairTexCache={};
+function hairTex(hex,bald){var key=hex+'_'+(bald?1:0);if(_hairTexCache[key])return _hairTexCache[key];
+ var base=new THREE.Color(hex),cv=document.createElement('canvas');cv.width=cv.height=512;
+ var g=cv.getContext('2d');g.fillStyle='#'+base.getHexString();g.fillRect(0,0,512,512);
+ var seed=(hex%100000)+7,rnd=function(){seed=(seed*16807)%2147483647;return seed/2147483647};
+ var dark=base.clone().multiplyScalar(.38),light=base.clone().lerp(new THREE.Color(0xffffff),.55);
+ if(bald){ /* bald scalp: skin with pores and only faint grey wisps at the sides */
+  for(var i=0;i<2600;i++){var c=base.clone().offsetHSL(0,0,(rnd()-.5)*.09);
+   g.fillStyle='rgba('+Math.round(c.r*255)+','+Math.round(c.g*255)+','+Math.round(c.b*255)+',.5)';
+   g.fillRect(rnd()*512,rnd()*512,2,2)}
+  g.lineWidth=1;
+  for(var i2=0;i2<260;i2++){var sx=rnd()<.5?rnd()*70:442+rnd()*70;
+   g.strokeStyle='rgba(190,190,190,'+(.15+rnd()*.3)+')';g.beginPath();g.moveTo(sx,rnd()*512);
+   g.lineTo(sx+(rnd()-.5)*14,rnd()*512);g.stroke()}
+ }else{ /* thousands of wavy strands, dark roots to lighter tips */
+  for(var i3=0;i3<1500;i3++){var x=rnd()*512,wob=4+rnd()*10,ph=rnd()*6.28;
+   var mix=rnd(),cc=mix<.5?dark.clone().lerp(base,mix*2):base.clone().lerp(light,(mix-.5)*2);
+   g.strokeStyle='rgba('+Math.round(cc.r*255)+','+Math.round(cc.g*255)+','+Math.round(cc.b*255)+','+(.28+rnd()*.5)+')';
+   g.lineWidth=.7+rnd()*1.8;g.beginPath();
+   for(var yy=-10;yy<=522;yy+=26){var xx=x+Math.sin(ph+yy/512*5.2)*wob;
+    if(yy<0)g.moveTo(xx,yy);else g.lineTo(xx,yy)}
+   g.stroke()}
+  /* soft sheen band so the hair catches light like real hair */
+  var gr=g.createLinearGradient(0,0,512,0);
+  gr.addColorStop(0,'rgba(0,0,0,.34)');gr.addColorStop(.38,'rgba(255,255,255,.10)');
+  gr.addColorStop(.55,'rgba(255,255,255,.20)');gr.addColorStop(.72,'rgba(0,0,0,.08)');
+  gr.addColorStop(1,'rgba(0,0,0,.38)');g.fillStyle=gr;g.fillRect(0,0,512,512);
+ }
+ var tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.LinearEncoding;
+ tx.wrapS=tx.wrapT=THREE.ClampToEdgeWrapping;_hairTexCache[key]=tx;return tx}
 function attachBgHead(f){try{
  /* real mesh heads generated from each minister's photo (image-to-3D), attached to Head bone */
  var cfg={'איתמר בן גביר':{g:function(){return glbBgHead},sx:.49,sy:.49,sz:.49,y:-.035,z:-.01},
@@ -422,7 +452,7 @@ function attachBgHead(f){try{
           'טלי גוטליב':{g:function(){return glbGotlivHead},sx:.37,sy:.37,sz:.37,y:.025,z:-.01,ry:-Math.PI/2},
           'בצלאל סמוטריץ׳':{g:function(){return glbSmotrichHead},sx:.62,sy:.62,sz:.62,y:-.115,z:-.01,ry:-Math.PI/2},
           'יאיר לפיד':{g:function(){return glbLapidHead},mint:1,back:0xb0b0b0,sx:6.6,sy:6.6,sz:6.6,y:-.443,z:-.015},
-          'נפתלי בנט':{g:function(){return glbBennettHead},mint:1,back:0xc99678,sx:5.91,sy:5.91,sz:5.91,x:0.012,y:-0.374,z:0.027},
+          'נפתלי בנט':{g:function(){return glbBennettHead},mint:1,bald:1,back:0xc99678,sx:5.91,sy:5.91,sz:5.91,x:0.012,y:-0.374,z:0.027},
           'בני גנץ':{g:function(){return glbGantzHead},mint:1,back:0x8a8a8a,sx:4.43,sy:4.43,sz:4.43,x:0.018,y:-0.226,z:0.043},
           'אביגדור ליברמן':{g:function(){return glbLiebermanHead},mint:1,back:0x9a9a9a,sx:5.68,sy:5.68,sz:5.68,x:-0.0,y:-0.351,z:0.036},
           'אריה דרעי':{g:function(){return glbDeriHead},mint:1,back:0x4a4a4a,sx:4.04,sy:4.04,sz:4.04,x:0.02,y:-0.188,z:0.037},
@@ -432,7 +462,7 @@ function attachBgHead(f){try{
           'גדי אייזנקוט':{g:function(){return glbEisenkotHead},mint:1,back:0x8f8f8f,sx:4.97,sy:4.97,sz:4.97,x:-0.0,y:-0.281,z:0.026},
           'משה גפני':{g:function(){return glbGafniHead},mint:1,back:0xbdbdbd,sx:4.42,sy:4.42,sz:4.42,x:0.018,y:-0.226,z:0.044},
           'יאיר גולן':{g:function(){return glbGolanHead},mint:1,back:0x8a8a8a,sx:4.23,sy:4.23,sz:4.23,x:-0.0,y:-0.206,z:0.026},
-          'מירי רגב':{g:function(){return glbRegevHead},mint:1,back:0x5a3a26,sx:4.72,sy:4.72,sz:4.72,x:-0.0,y:-0.256,z:0.036},
+          'מירי רגב':{g:function(){return glbRegevHead},mint:1,longHair:1,back:0x5a3a26,sx:4.72,sy:4.72,sz:4.72,x:-0.0,y:-0.256,z:0.036},
           'ישראל כץ':{g:function(){return glbKatzHead},mint:1,back:0x8a8a8a,sx:4.98,sy:4.98,sz:4.98,x:-0.0,y:-0.281,z:0.042}}[f.m.name];
  if(!cfg||!cfg.g()||!f.bones||!f.bones.Head||f.bgHead)return;
  var wrap=new THREE.Group();wrap.scale.set(cfg.sx/(f.bodyW||1),cfg.sy/(f.bodyH||1),cfg.sz/(f.bodyD||1)); /* counter body fit: head never distorts */wrap.position.set(cfg.x||0,cfg.y,cfg.z);if(cfg.ry)wrap.rotation.y=cfg.ry; /* BG: divide out the fat-body widening */
@@ -453,21 +483,40 @@ function attachBgHead(f){try{
     var bi=Math.max(0,Math.min(NB-1,Math.floor((v3.y-bb.min.y)/bsz.y*NB)));
     if(v3.x<lo[bi])lo[bi]=v3.x;if(v3.x>hi[bi])hi[bi]=v3.x}}});
   for(i2=0;i2<NB;i2++){if(hi[i2]<lo[i2]){lo[i2]=bb.min.x;hi[i2]=bb.max.x}}
-  var NY=40,NU=24,cp=[],ci=[];
-  for(i2=0;i2<=NY;i2++){var t=i2/NY,y=bb.min.y+bsz.y*t;
-   var fi=Math.max(0,Math.min(NB-1,t*NB-.5)),i0=Math.floor(fi),i1=Math.min(NB-1,i0+1),fr=fi-i0;
-   var xlo=lo[i0]+(lo[i1]-lo[i0])*fr,xhi=hi[i0]+(hi[i1]-hi[i0])*fr;
-   var yprof=Math.sqrt(Math.max(0,1-Math.pow((y-bct.y)/(bsz.y/2),2)));
-   var cxr=(xlo+xhi)/2,hwr=(xhi-xlo)/2*1.04; /* cap a touch wider than silhouette */
-   for(j2=0;j2<=NU;j2++){var u=-1+2*j2/NU;
-    /* cap BEHIND the whole textured shell at every x (z<=bb.min.z), bulging back
-       in the middle: from behind it always occludes the shell, no face peeks around
-       it (Eisenkot showed a face on the back of his head instead of hair) */
-    cp.push(cxr+hwr*u,y,bb.min.z-bsz.z*(0.02+0.10*yprof*(1-u*u))) } }
-  for(i2=0;i2<NY;i2++)for(j2=0;j2<NU;j2++){var a=i2*(NU+1)+j2,b=a+1,c=a+NU+1,d=c+1;ci.push(a,b,c,b,d,c)}
+  /* Real hair, not a flat grey sheet: a shell that wraps the back, sides and
+     top of the skull, with a natural hairline (low nape, higher at the
+     sides/temples), strand texture in the character's hair colour and
+     baked shading so it reads as hair from every angle */
+  var profAt=function(tt){var fi=Math.max(0,Math.min(NB-1,tt*NB-.5)),i0=Math.floor(fi),i1=Math.min(NB-1,i0+1),fr=fi-i0;
+   return [lo[i0]+(lo[i1]-lo[i0])*fr,hi[i0]+(hi[i1]-hi[i0])*fr]};
+  var depth=K*bsz.z,frontZ=bb.max.z,ctrZ=frontZ-depth/2-depth*.015,radZ=depth/2*1.05;
+  var NY=48,NU=72,cp=[],ci=[],cuv=[],ccol=[];
+  for(i2=0;i2<=NY;i2++){var vv=i2/NY;
+   var thMax=(100+30*Math.pow(vv,1.4))*Math.PI/180; /* wraps more toward the temples up top */
+   for(j2=0;j2<=NU;j2++){var uu=-1+2*j2/NU,th=uu*thMax,ath=Math.abs(th);
+    var tBot=(cfg.longHair?0.0:(cfg.bald?0.30:0.17))+0.40*Math.pow(Math.min(1,ath/(Math.PI/2)),2)
+      +0.012*Math.sin(th*37+1.7); /* jagged natural hairline */
+    var tH=tBot+(1.015-tBot)*Math.pow(vv,.92);
+    var pr=profAt(Math.min(.999,tH)),cxr=(pr[0]+pr[1])/2,hwr=(pr[1]-pr[0])/2*1.03;
+    var shrink=tH<.78?1:Math.max(.06,1-.94*Math.pow((tH-.78)/.235,1.5)); /* dome closes over the top */
+    var tuck=(.955+.045*Math.min(1,vv/.15))*(Math.abs(uu)>.92?.94+.06*(1-Math.abs(uu))/.08:1);
+    var ridge=1+.013*Math.sin(th*58+vv*7+Math.sin(vv*22+th*3)); /* strand ridges */
+    var rr=shrink*tuck*ridge;
+    var hx=cxr+hwr*Math.sin(th)*rr;
+    var hz=ctrZ-radZ*Math.cos(th)*rr;
+    var hy=bb.min.y+bsz.y*tH;
+    cp.push(hx,hy,(hz-inner.position.z)/K);
+    cuv.push((th*180/Math.PI+130)/260,vv);
+    var shade=Math.min(1,.66+.30*Math.pow(Math.abs(Math.cos(th)),1.4)+.14*vv);
+    ccol.push(shade,shade,shade)}}
+  for(i2=0;i2<NY;i2++)for(j2=0;j2<NU;j2++){var a=i2*(NU+1)+j2,b=a+1,c=a+NU+1,d=c+1;ci.push(a,c,b,b,c,d)}
   var cg=new THREE.BufferGeometry();
-  cg.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));cg.setIndex(ci);cg.computeVertexNormals();
-  var cap=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({color:cfg.back||0x8a8a8a,toneMapped:false,side:THREE.DoubleSide}));
+  cg.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));
+  cg.setAttribute('uv',new THREE.Float32BufferAttribute(cuv,2));
+  cg.setAttribute('color',new THREE.Float32BufferAttribute(ccol,3));
+  cg.setIndex(ci);cg.computeVertexNormals();
+  var cap=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({map:hairTex(cfg.back||0x8a8a8a,cfg.bald),
+   vertexColors:true,toneMapped:false,side:THREE.DoubleSide}));
   cap.userData.keepMat=1;inner.add(hm);inner.add(cap);hm=inner;
  }
  hm.traverse(function(o){if(o.isMesh&&!(o.userData&&o.userData.keepMat)){o.castShadow=false;o.receiveShadow=false;
