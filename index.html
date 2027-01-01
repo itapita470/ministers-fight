@@ -1,6 +1,8 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>קרב השרים</title>
 <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Impact,"Arial Black",Arial,sans-serif;background:#000;color:#fff;overflow:hidden}
 button{cursor:pointer;border:0;border-radius:10px;padding:12px 22px;font-weight:900;font-size:18px;font-family:inherit;transition:transform .12s,filter .12s}
@@ -56,12 +58,12 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 </div>
 <script>
 var MINISTERS=[
-{name:'ביבי נתניהו',power:9,speed:5,skin:0xf2c29b,hair:0x9ca3af,suit:0x1e293b,tie:0x2563eb,photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Benjamin%20Netanyahu%2C%20February%202023%20(3x4%20cropped).jpg?width=400'},
-{name:'איתמר בן גביר',power:10,speed:4,skin:0xe8b48c,hair:0x111827,suit:0x111827,tie:0xdc2626,kippa:1,glasses:1,photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Itamar%20Ben%20Gvir%203%20(cropped).jpg?width=400'},
-{name:'אחמד טיבי',power:8,speed:5,skin:0xd9a066,hair:0x6b7280,suit:0x1f2937,tie:0x111827,glasses:1,photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Ahmad%20Tibi%203.jpg?width=400'},
-{name:'טלי גוטליב',power:8,speed:7,skin:0xf6cfae,hair:0x78350f,suit:0x312e81,tie:0xdb2777,female:1,photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Tali%20Gottlieb%20(cropped).jpg?width=400'},
-{name:'בצלאל סמוטריץ׳',power:7,speed:6,skin:0xf2c29b,hair:0x451a03,suit:0x27272a,tie:0x059669,kippa:1,photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Bezalel%20Smotrich%20(ISH%207920).jpg?width=400'},
-{name:'יאיר לפיד',power:7,speed:7,skin:0xf2c29b,hair:0xd1d5db,suit:0x0f172a,tie:0x0ea5e9,photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Yair%20Lapid%20(D1237-011).jpg?width=400'}];
+{name:'ביבי נתניהו',power:9,speed:5,skin:0xf2c29b,hair:0x9ca3af,suit:0x1e293b,tie:0x2563eb,bw:1.18,bh:1.08,bd:1.15,photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Benjamin%20Netanyahu%2C%20February%202023%20(3x4%20cropped).jpg?width=400'},
+{name:'איתמר בן גביר',power:10,speed:4,skin:0xe8b48c,hair:0x111827,suit:0x111827,tie:0xdc2626,kippa:1,glasses:1,bw:1.32,bh:.98,bd:1.38,belly:1,photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Itamar%20Ben%20Gvir%203%20(cropped).jpg?width=400'},
+{name:'אחמד טיבי',power:8,speed:5,skin:0xd9a066,hair:0x6b7280,suit:0x1f2937,tie:0x111827,glasses:1,bw:.88,bh:1.0,bd:.85,bald:1,photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Ahmad%20Tibi%203.jpg?width=400'},
+{name:'טלי גוטליב',power:8,speed:7,skin:0xf6cfae,hair:0x78350f,suit:0x312e81,tie:0xdb2777,female:1,bw:.82,bh:.96,bd:.8,photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Tali%20Gottlieb%20(cropped).jpg?width=400'},
+{name:'בצלאל סמוטריץ׳',power:7,speed:6,skin:0xf2c29b,hair:0x451a03,suit:0x27272a,tie:0x059669,kippa:1,beard:1,bw:.86,bh:1.02,bd:.82,photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Bezalel%20Smotrich%20(ISH%207920).jpg?width=400'},
+{name:'יאיר לפיד',power:7,speed:7,skin:0xf2c29b,hair:0xd1d5db,suit:0x0f172a,tie:0x0ea5e9,bw:.88,bh:1.1,bd:.85,photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Yair%20Lapid%20(D1237-011).jpg?width=400'}];
 var chosen=0,chosenBot=1;
 function pop(){try{var a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=520;g.gain.setValueAtTime(.12,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.12);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.13)}catch(e){}}
 document.addEventListener('click',function(e){if(e.target.closest('button,.card'))pop()});
@@ -110,7 +112,7 @@ function buildArena(type){
  for(var k=-2;k<=2;k++){box(scene,.5,7,.5,0x1e3a8a,k*4.4,3.5,-9.5);box(scene,1.5,.9,.06,k%2?0xf8fafc:0x2563eb,k*4.4,6.4,-9.2)}
 }
 
-function makeFighter(m,x,flip){
+function makeFighterFallback(m,x,flip){
  var root=new THREE.Group();root.position.set(x,0,0);root.rotation.y=flip?-Math.PI/2:Math.PI/2;
  var body=new THREE.Group();root.add(body);
  var suit=mat(m.suit,.6),dark=mat(0x111827,.8),skin=mat(m.skin,.5),shirt=mat(0xf8fafc,.55);
@@ -196,6 +198,63 @@ function makeFighter(m,x,flip){
  scene.add(root);
  return {m:m,root:root,body:body,head:head,armL:armL,armR:armR,legL:legL,legR:legR,
   x:x,flip:flip,hp:100,vy:0,y:0,atk:0,atkType:'',block:false,cool:0,dead:false,fall:0,walk:0};
+}
+
+/* ---- real 3D businessman model (CC BY 4.0, vinish-models) ---- */
+var glbScene=null,glbClips=null;
+try{new THREE.GLTFLoader().load('https://vinish-models.pages.dev/low-poly-people/business-man.glb',
+ function(g){glbScene=g.scene;glbClips=g.animations;
+  if(started&&fighters.length)fighters.forEach(function(f){if(!f.glb)attachGlb(f)})},
+ undefined,function(){});}catch(e){}
+function attachGlb(f){
+ try{
+  var model=THREE.SkeletonUtils.clone(glbScene);
+  var bw=f.m.bw||1,bh=f.m.bh||1,bd=f.m.bd||1;
+  model.scale.set(1.32*bw,1.32*bh,1.32*bd);
+  model.traverse(function(o){if(o.isMesh){o.castShadow=true;
+   if(o.material&&o.material.name==='Charcoal'){o.material=o.material.clone();o.material.color=new THREE.Color(f.m.suit)}
+   if(o.material&&o.material.name==='Maroon'){o.material=o.material.clone();o.material.color=new THREE.Color(f.m.tie)}
+   if(o.material&&o.material.name==='Hair_Black'&&(f.m.bald||f.m.hair!==0x111827)){o.material=o.material.clone();o.material.color=new THREE.Color(f.m.bald?f.m.skin:f.m.hair)}
+  }});
+  var bones={};model.traverse(function(o){if(o.isBone)bones[o.name]=o});
+  /* real face wrapped on curved cap attached to Head bone */
+  var head=bones.Head;
+  if(head){
+   var tex=new THREE.TextureLoader().load(f.m.photo);
+   tex.repeat.set(.72,.58);tex.offset.set(.14,.4);
+   var face=new THREE.Mesh(new THREE.SphereGeometry(.155,32,24,Math.PI/2-.85,1.7,.35,2.0),
+     new THREE.MeshBasicMaterial({map:tex}));
+   face.scale.set(.92,1.15,.98);face.position.set(0,.1,.015);head.add(face);
+   if(f.m.kippa){var kp=new THREE.Mesh(new THREE.CylinderGeometry(.1,.115,.035,16),mat(0xf8fafc,.8));
+     kp.position.set(0,.255,-.03);kp.rotation.x=-.12;head.add(kp)}
+   if(f.m.glasses){[-.062,.062].forEach(function(dx){
+     var g=new THREE.Mesh(new THREE.TorusGeometry(.043,.007,8,20),mat(0x111111,.35));
+     g.position.set(dx,.125,.145);head.add(g)});
+    var br=new THREE.Mesh(new THREE.BoxGeometry(.045,.009,.009),mat(0x111111,.35));
+    br.position.set(0,.132,.148);head.add(br)}
+   if(f.m.beard){var bd2=new THREE.Mesh(new THREE.SphereGeometry(.13,18,14),mat(f.m.hair,.9));
+     bd2.scale.set(.95,1.25,.8);bd2.position.set(0,-.045,.055);head.add(bd2)}
+   if(f.m.female){[-.14,.14].forEach(function(dx){
+     var hr=new THREE.Mesh(new THREE.SphereGeometry(.09,14,12),mat(f.m.hair,.85));
+     hr.scale.set(.6,3.2,.8);hr.position.set(dx,-.18,-.05);head.add(hr)});
+    var hb=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),mat(f.m.hair,.85));
+    hb.scale.set(1.1,2.6,.55);hb.position.set(0,-.16,-.11);head.add(hb)}
+  }
+  if(f.m.belly&&bones.Chest){var bl=new THREE.Mesh(new THREE.SphereGeometry(.17,18,14),mat(f.m.suit,.65));
+    bl.scale.set(1.15,1.25,.95);bl.position.set(0,-.16,.1);bones.Chest.add(bl)}
+  /* swap fallback body for the model */
+  while(f.body.children.length)f.body.remove(f.body.children[0]);
+  f.body.add(model);f.glb=model;f.bones=bones;
+  f.mixer=new THREE.AnimationMixer(model);f.actions={};
+  (glbClips||[]).forEach(function(c){f.actions[c.name]=f.mixer.clipAction(c)});
+  if(f.actions.Idle)f.actions.Idle.play();
+  f.curAnim='Idle';
+ }catch(e){/* keep fallback fighter */}
+}
+function makeFighter(m,x,flip){
+ var f=makeFighterFallback(m,x,flip);
+ if(glbScene)attachGlb(f);
+ return f;
 }
 function updateHud(){document.getElementById('hp1').style.width=fighters[0].hp+'%';document.getElementById('hp2').style.width=fighters[1].hp+'%'}
 function attack(f,opp,type){
@@ -300,6 +359,22 @@ function animate(){
   f.root.rotation.y=(f.flip?-1:1)*Math.PI/2+punch*.25-kick*.15;
   if(f.dead){f.fall=Math.min(1,f.fall+.035);f.root.rotation.x=-f.fall*Math.PI/2;f.root.position.y=f.y+.25*f.fall}
   else f.root.rotation.x=0;
+  if(f.glb){
+   var moving=Math.abs(f.x-(f.prevX==null?f.x:f.prevX))>.004;f.prevX=f.x;
+   var want=f.dead?'Idle':(moving?'Walk':'Idle');
+   if(f.actions&&f.actions[want]&&f.curAnim!==want){
+     if(f.actions[f.curAnim])f.actions[f.curAnim].fadeOut(.18);
+     f.actions[want].reset().fadeIn(.18).play();f.curAnim=want}
+   if(f.mixer)f.mixer.update(1/60);
+   var B=f.bones||{};
+   if(B.UpperArm_R)B.UpperArm_R.rotation.x=-.7-punch*1.6+(f.block?-.6:0);
+   if(B.UpperArm_L)B.UpperArm_L.rotation.x=-.7+(f.block?-.8:0);
+   if(B.LowerArm_R)B.LowerArm_R.rotation.x=-1.1+punch*1.1;
+   if(B.LowerArm_L)B.LowerArm_L.rotation.x=-1.1-(f.block?.5:0);
+   if(B.UpperLeg_R)B.UpperLeg_R.rotation.x=-kick*1.8;
+   if(B.LowerLeg_R)B.LowerLeg_R.rotation.x=kick*(1-kick)*2.2;
+   if(B.Chest)B.Chest.rotation.x=punch*.22-kick*.15;
+  }else{
   /* fighting stance + limb animation */
   f.armR.rotation.x=-.55-punch*1.05+(f.block?-.45:0);
   f.armL.rotation.x=-.55+(f.block?-.65:Math.sin(t*6)*.15);
@@ -312,6 +387,7 @@ function animate(){
   f.legL.userData.knee.rotation.x=Math.max(0,Math.sin(f.walk))*.5;
   f.body.rotation.x=punch*.18-kick*.12;
   f.head.rotation.y=Math.sin(t*2+f.x)*.08;
+  }
  });
  var mid=(a.x+b.x)/2;
  camera.position.set(mid+Math.sin(camYaw)*9.5,3.4+camPitch*4,Math.cos(camYaw)*9.5);
