@@ -35,7 +35,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #pause{background:#000c}#winText{pointer-events:none}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8;transition:opacity .45s}
 #winName{font-size:clamp(38px,9vw,72px);color:#facc15;text-shadow:0 5px 0 #991b1b,0 12px 36px #000;text-align:center}
-</style></head><body><script>var GAME_VERSION='1798824372';
+</style></head><body><script>var GAME_VERSION='1798824373';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -310,7 +310,13 @@ function attachBgHead(f){try{
  if(!cfg||!cfg.g()||!f.bones||!f.bones.Head||f.bgHead)return;
  var wrap=new THREE.Group();wrap.scale.set(cfg.sx,cfg.sy,cfg.sz);wrap.position.set(0,cfg.y,cfg.z); /* BG: divide out the fat-body widening */
  var hm=cfg.g().scene.clone(true);
- hm.traverse(function(o){if(o.isMesh)o.castShadow=true});
+ hm.traverse(function(o){if(o.isMesh){o.castShadow=false;o.receiveShadow=false;
+  /* unlit bright material: the photo-mesh face must not go black in shadow */
+  var wasArr=Array.isArray(o.material);
+  var mats=(wasArr?o.material:[o.material]).map(function(mt){
+   var tex=mt&&mt.map;if(tex)tex.encoding=THREE.sRGBEncoding;
+   return new THREE.MeshBasicMaterial({map:tex||null,color:0xffffff,toneMapped:false,side:THREE.DoubleSide})});
+  o.material=wasArr?mats:mats[0]}});
  wrap.add(hm);f.bones.Head.add(wrap);f.bgHead=wrap;
  if(f.faceCap){f.faceCap.parent&&f.faceCap.parent.remove(f.faceCap);f.faceCap=null}
  if(f.kippaMesh){f.kippaMesh.parent&&f.kippaMesh.parent.remove(f.kippaMesh);f.kippaMesh=null}
