@@ -53,7 +53,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798835000';
+</style></head><body><script>var GAME_VERSION='1798836200';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -421,28 +421,58 @@ function attachBgHead(f){try{
           'אחמד טיבי':{g:function(){return glbTibiHead},sx:.77,sy:.77,sz:.77,y:-.177,z:-.054},
           'טלי גוטליב':{g:function(){return glbGotlivHead},sx:.37,sy:.37,sz:.37,y:.025,z:-.01,ry:-Math.PI/2},
           'בצלאל סמוטריץ׳':{g:function(){return glbSmotrichHead},sx:.62,sy:.62,sz:.62,y:-.115,z:-.01,ry:-Math.PI/2},
-          'יאיר לפיד':{g:function(){return glbLapidHead},sx:6.6,sy:6.6,sz:6.6,y:-.398,z:.03},
-          'נפתלי בנט':{g:function(){return glbBennettHead},sx:5.91,sy:5.91,sz:5.91,x:0.012,y:-0.329,z:0.072},
-          'בני גנץ':{g:function(){return glbGantzHead},sx:4.43,sy:4.43,sz:4.43,x:0.018,y:-0.181,z:0.088},
-          'אביגדור ליברמן':{g:function(){return glbLiebermanHead},sx:5.68,sy:5.68,sz:5.68,x:-0.0,y:-0.306,z:0.081},
-          'אריה דרעי':{g:function(){return glbDeriHead},sx:4.04,sy:4.04,sz:4.04,x:0.02,y:-0.143,z:0.082},
-          'גדעון סער':{g:function(){return glbSaarHead},sx:4.97,sy:4.97,sz:4.97,x:0.015,y:-0.236,z:0.085},
-          'מנסור עבאס':{g:function(){return glbAbbasHead},sx:5.69,sy:5.69,sz:5.69,x:-0.006,y:-0.307,z:0.084},
-          'איימן עודה':{g:function(){return glbOdehHead},sx:4.57,sy:4.57,sz:4.57,x:0.023,y:-0.196,z:0.056},
-          'גדי אייזנקוט':{g:function(){return glbEisenkotHead},sx:4.97,sy:4.97,sz:4.97,x:-0.0,y:-0.236,z:0.071},
-          'משה גפני':{g:function(){return glbGafniHead},sx:4.42,sy:4.42,sz:4.42,x:0.018,y:-0.181,z:0.089},
-          'יאיר גולן':{g:function(){return glbGolanHead},sx:4.23,sy:4.23,sz:4.23,x:-0.0,y:-0.161,z:0.071},
-          'מירי רגב':{g:function(){return glbRegevHead},sx:4.72,sy:4.72,sz:4.72,x:-0.0,y:-0.211,z:0.081},
-          'ישראל כץ':{g:function(){return glbKatzHead},sx:4.98,sy:4.98,sz:4.98,x:-0.0,y:-0.236,z:0.087}}[f.m.name];
+          'יאיר לפיד':{g:function(){return glbLapidHead},mint:1,back:0xb0b0b0,sx:6.6,sy:6.6,sz:6.6,y:-.398,z:.03},
+          'נפתלי בנט':{g:function(){return glbBennettHead},mint:1,back:0xc99678,sx:5.91,sy:5.91,sz:5.91,x:0.012,y:-0.329,z:0.072},
+          'בני גנץ':{g:function(){return glbGantzHead},mint:1,back:0x8a8a8a,sx:4.43,sy:4.43,sz:4.43,x:0.018,y:-0.181,z:0.088},
+          'אביגדור ליברמן':{g:function(){return glbLiebermanHead},mint:1,back:0x9a9a9a,sx:5.68,sy:5.68,sz:5.68,x:-0.0,y:-0.306,z:0.081},
+          'אריה דרעי':{g:function(){return glbDeriHead},mint:1,back:0x4a4a4a,sx:4.04,sy:4.04,sz:4.04,x:0.02,y:-0.143,z:0.082},
+          'גדעון סער':{g:function(){return glbSaarHead},mint:1,back:0x35302c,sx:4.97,sy:4.97,sz:4.97,x:0.015,y:-0.236,z:0.085},
+          'מנסור עבאס':{g:function(){return glbAbbasHead},mint:1,back:0x2b2b2b,sx:5.69,sy:5.69,sz:5.69,x:-0.006,y:-0.307,z:0.084},
+          'איימן עודה':{g:function(){return glbOdehHead},mint:1,back:0x7a7a7a,sx:4.57,sy:4.57,sz:4.57,x:0.023,y:-0.196,z:0.056},
+          'גדי אייזנקוט':{g:function(){return glbEisenkotHead},mint:1,back:0x8f8f8f,sx:4.97,sy:4.97,sz:4.97,x:-0.0,y:-0.236,z:0.071},
+          'משה גפני':{g:function(){return glbGafniHead},mint:1,back:0xbdbdbd,sx:4.42,sy:4.42,sz:4.42,x:0.018,y:-0.181,z:0.089},
+          'יאיר גולן':{g:function(){return glbGolanHead},mint:1,back:0x8a8a8a,sx:4.23,sy:4.23,sz:4.23,x:-0.0,y:-0.161,z:0.071},
+          'מירי רגב':{g:function(){return glbRegevHead},mint:1,back:0x5a3a26,sx:4.72,sy:4.72,sz:4.72,x:-0.0,y:-0.211,z:0.081},
+          'ישראל כץ':{g:function(){return glbKatzHead},mint:1,back:0x8a8a8a,sx:4.98,sy:4.98,sz:4.98,x:-0.0,y:-0.236,z:0.087}}[f.m.name];
  if(!cfg||!cfg.g()||!f.bones||!f.bones.Head||f.bgHead)return;
  var wrap=new THREE.Group();wrap.scale.set(cfg.sx,cfg.sy,cfg.sz);wrap.position.set(cfg.x||0,cfg.y,cfg.z);if(cfg.ry)wrap.rotation.y=cfg.ry; /* BG: divide out the fat-body widening */
  var hm=cfg.g().scene.clone(true);
- hm.traverse(function(o){if(o.isMesh){o.castShadow=false;o.receiveShadow=false;
+ if(cfg.mint){ /* Mint depth heads are a thin front shell: thicken Z to real head depth (front plane fixed)
+    and add a solid back-of-head cap in hair/skin colour, so no face shows from behind */
+  hm.updateMatrixWorld(true);
+  var bb=new THREE.Box3().setFromObject(hm),bsz=bb.getSize(new THREE.Vector3()),bct=bb.getCenter(new THREE.Vector3());
+  var K=Math.max(1.45,Math.min(2.0,1.12*bsz.x/bsz.z));
+  var inner=new THREE.Group();inner.scale.z=K;inner.position.z=bb.max.z*(1-K);
+  /* width profile per height row, so the cap follows the head silhouette */
+  var NB=48,lo=[],hi=[],i2,j2;
+  for(i2=0;i2<NB;i2++){lo.push(1e9);hi.push(-1e9)}
+  var v3=new THREE.Vector3();
+  hm.traverse(function(o){if(o.isMesh&&o.geometry&&o.geometry.attributes.position){
+   var pa=o.geometry.attributes.position;
+   for(var vi=0;vi<pa.count;vi++){v3.fromBufferAttribute(pa,vi).applyMatrix4(o.matrixWorld);
+    var bi=Math.max(0,Math.min(NB-1,Math.floor((v3.y-bb.min.y)/bsz.y*NB)));
+    if(v3.x<lo[bi])lo[bi]=v3.x;if(v3.x>hi[bi])hi[bi]=v3.x}}});
+  for(i2=0;i2<NB;i2++){if(hi[i2]<lo[i2]){lo[i2]=bb.min.x;hi[i2]=bb.max.x}}
+  var NY=40,NU=24,cp=[],ci=[];
+  for(i2=0;i2<=NY;i2++){var t=i2/NY,y=bb.min.y+bsz.y*t;
+   var fi=Math.max(0,Math.min(NB-1,t*NB-.5)),i0=Math.floor(fi),i1=Math.min(NB-1,i0+1),fr=fi-i0;
+   var xlo=lo[i0]+(lo[i1]-lo[i0])*fr,xhi=hi[i0]+(hi[i1]-hi[i0])*fr;
+   var yprof=Math.sqrt(Math.max(0,1-Math.pow((y-bct.y)/(bsz.y/2),2)));
+   var rz=bsz.z/2*(0.3+0.7*yprof);
+   for(j2=0;j2<=NU;j2++){var u=-1+2*j2/NU;
+    cp.push(xlo+(xhi-xlo)*(u+1)/2,y,bct.z-rz*Math.sqrt(Math.max(0,1-u*u))) } }
+  for(i2=0;i2<NY;i2++)for(j2=0;j2<NU;j2++){var a=i2*(NU+1)+j2,b=a+1,c=a+NU+1,d=c+1;ci.push(a,b,c,b,d,c)}
+  var cg=new THREE.BufferGeometry();
+  cg.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));cg.setIndex(ci);cg.computeVertexNormals();
+  var cap=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({color:cfg.back||0x8a8a8a,toneMapped:false,side:THREE.DoubleSide}));
+  cap.userData.keepMat=1;inner.add(hm);inner.add(cap);hm=inner;
+ }
+ hm.traverse(function(o){if(o.isMesh&&!(o.userData&&o.userData.keepMat)){o.castShadow=false;o.receiveShadow=false;
   /* unlit bright material: the photo-mesh face must not go black in shadow */
   var wasArr=Array.isArray(o.material);
   var mats=(wasArr?o.material:[o.material]).map(function(mt){
    var tex=mt&&mt.map;if(tex){tex.encoding=THREE.LinearEncoding;tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;tex.needsUpdate=true}/*no sRGB decode: renderer output is linear, decoding here gamma-darkened faces to black*/;
-   return new THREE.MeshBasicMaterial({map:tex||null,color:0xffffff,toneMapped:false,side:THREE.DoubleSide})});
+   return new THREE.MeshBasicMaterial({map:tex||null,color:0xffffff,toneMapped:false,side:cfg.mint?THREE.FrontSide:THREE.DoubleSide})});
   o.material=wasArr?mats:mats[0]}});
  wrap.add(hm);f.bones.Head.add(wrap);f.bgHead=wrap;
  if(f.faceCap){f.faceCap.parent&&f.faceCap.parent.remove(f.faceCap);f.faceCap=null}
