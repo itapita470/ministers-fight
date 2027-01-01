@@ -53,7 +53,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798837900';
+</style></head><body><script>var GAME_VERSION='1798838600';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -99,24 +99,24 @@ document.body.appendChild(d);});}}catch(e){}</script>
 <script src="heads.js"></script>
 <script>
 var MINISTERS=[
-{name:'ביבי נתניהו',role:'ראש ממשלה לשעבר',level:9,power:9,speed:5,hp:120,skin:0xf2c29b,hair:0x9ca3af,suit:0x1e293b,tie:0x2563eb,bw:1.15,bh:1.05,bd:1.12,mesh:{head:1,chest:1.08,hips:1.05,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Benjamin%20Netanyahu%2C%20February%202023%20(3x4%20cropped).jpg?width=400'},
-{name:'איתמר בן גביר',role:'שר לביטחון לאומי',level:8,power:9,speed:4,hp:115,skin:0xe8b48c,hair:0x111827,suit:0x111827,tie:0xdc2626,kippa:1,glasses:1,bw:1.25,bh:1.0,bd:1.22,belly:1,beard:.55,mesh:{head:1,chest:1.12,hips:1.1,arms:1,legs:1,shirt:0xffffff},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Itamar%20Ben%20Gvir%203%20(cropped).jpg?width=400'},
-{name:'אחמד טיבי',role:'חבר כנסת',level:6,power:6,speed:6,hp:100,skin:0xd9a066,hair:0x6b7280,suit:0x1f2937,tie:0x111827,glasses:1,bw:.98,bh:1.0,bd:.96,bald:1,mesh:{head:1,chest:.95,hips:.95,arms:1,legs:1,shirt:0xe0f2fe},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Ahmad%20Tibi%203.jpg?width=400'},
-{name:'טלי גוטליב',role:'חברת כנסת',level:5,power:6,speed:7,hp:95,skin:0xf6cfae,hair:0x78350f,suit:0x312e81,tie:0xdb2777,female:1,bw:1.0,bh:.99,bd:.96,mesh:{head:1,chest:.98,hips:1.03,arms:1,legs:1,shirt:0xfdf2f8},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Tali%20Gottlieb%20(cropped).jpg?width=400'},
-{name:'בצלאל סמוטריץ׳',role:'שר האוצר',level:8,power:8,speed:5,hp:110,skin:0xf2c29b,hair:0x451a03,suit:0x27272a,tie:0x059669,kippa:1,beard:1,bw:.98,bh:1.02,bd:.96,mesh:{head:1,chest:.94,hips:.92,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Bezalel%20Smotrich%20(ISH%207920).jpg?width=400'},
-{name:'יאיר לפיד',role:'ראש ממשלה לשעבר',level:9,power:8,speed:7,hp:115,skin:0xf2c29b,hair:0xd1d5db,suit:0x0f172a,tie:0x0ea5e9,bw:1.0,bh:1.08,bd:.98,mesh:{head:1,chest:.95,hips:.93,arms:1,legs:1,shirt:0x111827},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Yair%20Lapid%20(D1237-011).jpg?width=400'},
-{name:'גדי אייזנקוט',role:'ראש הממשלה',level:10,power:10,speed:6,hp:130,skin:0xe8b48c,hair:0x9ca3af,suit:0x111827,tie:0x1d4ed8,bw:1.22,bh:1.02,bd:1.18,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xe0f2fe},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Gadi%20Eisenkot%201%20%28cropped%29.jpg?width=400'},
-{name:'נפתלי בנט',role:'ראש ממשלה לשעבר',level:9,power:8,speed:7,hp:115,skin:0xf2c29b,hair:0x6b7280,suit:0x1e293b,tie:0x0ea5e9,kippa:1,bw:1.08,bh:1.0,bd:1.06,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Naftali%20Bennett%20official%20portrait%20%28cropped%29.jpg?width=400'},
-{name:'אביגדור ליברמן',role:'שר ביטחון לשעבר',level:8,power:8,speed:5,hp:110,skin:0xf2c29b,hair:0xd1d5db,suit:0x27272a,tie:0x7c3aed,bw:1.18,bh:1.03,bd:1.16,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Avigdor%20Lieberman%202017.jpg?width=400'},
-{name:'יאיר גולן',role:'יו"ר מפלגה',level:7,power:8,speed:7,hp:110,skin:0xe8b48c,hair:0x9ca3af,suit:0x14532d,tie:0x16a34a,bw:1.08,bh:1.05,bd:1.02,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf0fdf4},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Yair%20Golan%202020%20%281%29.jpg?width=400'},
-{name:'ישראל כץ',role:'שר הביטחון',level:8,power:8,speed:5,hp:110,skin:0xf2c29b,hair:0x6b7280,suit:0x1f2937,tie:0xdc2626,bw:1.16,bh:1.0,bd:1.14,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Israel%20Katz%20in%202024%20%28cropped%29.jpg?width=400'},
-{name:'גדעון סער',role:'שר החוץ',level:7,power:7,speed:6,hp:105,skin:0xf2c29b,hair:0x451a03,suit:0x0f172a,tie:0x2563eb,bw:1.04,bh:1.02,bd:1.0,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xe0f2fe},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Gideon%20Sa%E2%80%99ar%20-%20December%202024%20%28cropped%29.jpg?width=400'},
-{name:'בני גנץ',role:'שר ביטחון לשעבר',level:8,power:9,speed:5,hp:120,skin:0xf2c29b,hair:0xd1d5db,suit:0x1e3a5f,tie:0x2563eb,bw:1.16,bh:1.08,bd:1.12,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Benny%20Gantz%202019%20%28cropped%29.jpg?width=400'},
-{name:'אריה דרעי',role:'שר בכיר לשעבר',level:8,power:7,speed:4,hp:110,skin:0xe8b48c,hair:0x6b7280,suit:0x111827,tie:0x111827,kippa:1,beard:1,bw:1.14,bh:0.98,bd:1.14,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xffffff},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Aryeh%20Deri%20HC%28cropped%29.jpg?width=400'},
-{name:'משה גפני',role:'חבר כנסת',level:6,power:6,speed:4,hp:100,skin:0xf2c29b,hair:0xd1d5db,suit:0x111827,tie:0x111827,kippa:1,beard:1,bw:1.04,bh:0.98,bd:1.02,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xffffff},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Moshe%20Gafni%20%2800370799%29.jpg?width=400'},
-{name:'מירי רגב',role:'שרת התחבורה',level:7,power:7,speed:6,hp:105,skin:0xe8b48c,hair:0x111827,suit:0x7f1d1d,tie:0xdc2626,female:1,bw:1.02,bh:0.99,bd:0.98,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xfdf2f8},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Miri%20Regev%2002%20%28cropped%29.jpg?width=400'},
-{name:'מנסור עבאס',role:'יו"ר רע"ם',level:6,power:6,speed:6,hp:100,skin:0xd9a066,hair:0x111827,suit:0x1f2937,tie:0x059669,beard:1,bw:1.08,bh:1.0,bd:1.06,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf0fdf4},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Mansour%20Abbas%2C%20April%203%202023%20%28cropped%29.jpg?width=400'},
-{name:'איימן עודה',role:'יו"ר חד"ש',level:6,power:6,speed:6,hp:100,skin:0xd9a066,hair:0x6b7280,suit:0x27272a,tie:0x991b1b,bw:1.0,bh:1.02,bd:0.98,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Ayman%20Odeh%20%28portrait%29.jpg?width=400'}];
+{name:'ביבי נתניהו',role:'ראש ממשלה לשעבר',level:9,power:9,speed:5,hp:120,skin:0xf2c29b,hair:0x9ca3af,suit:0x1e293b,tie:0x2563eb,bw:1.28,bh:1.05,bd:1.24,mesh:{head:1,chest:1.08,hips:1.05,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Benjamin%20Netanyahu%2C%20February%202023%20(3x4%20cropped).jpg?width=400'},
+{name:'איתמר בן גביר',role:'שר לביטחון לאומי',level:8,power:9,speed:4,hp:115,skin:0xe8b48c,hair:0x111827,suit:0x111827,tie:0xdc2626,kippa:1,glasses:1,bw:1.38,bh:1.0,bd:1.34,belly:1,beard:.55,mesh:{head:1,chest:1.12,hips:1.1,arms:1,legs:1,shirt:0xffffff},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Itamar%20Ben%20Gvir%203%20(cropped).jpg?width=400'},
+{name:'אחמד טיבי',role:'חבר כנסת',level:6,power:6,speed:6,hp:100,skin:0xd9a066,hair:0x6b7280,suit:0x1f2937,tie:0x111827,glasses:1,bw:1.12,bh:1.0,bd:1.08,bald:1,mesh:{head:1,chest:.95,hips:.95,arms:1,legs:1,shirt:0xe0f2fe},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Ahmad%20Tibi%203.jpg?width=400'},
+{name:'טלי גוטליב',role:'חברת כנסת',level:5,power:6,speed:7,hp:95,skin:0xf6cfae,hair:0x78350f,suit:0x312e81,tie:0xdb2777,female:1,bw:1.10,bh:.99,bd:1.04,mesh:{head:1,chest:.98,hips:1.03,arms:1,legs:1,shirt:0xfdf2f8},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Tali%20Gottlieb%20(cropped).jpg?width=400'},
+{name:'בצלאל סמוטריץ׳',role:'שר האוצר',level:8,power:8,speed:5,hp:110,skin:0xf2c29b,hair:0x451a03,suit:0x27272a,tie:0x059669,kippa:1,beard:1,bw:1.10,bh:1.02,bd:1.06,mesh:{head:1,chest:.94,hips:.92,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Bezalel%20Smotrich%20(ISH%207920).jpg?width=400'},
+{name:'יאיר לפיד',role:'ראש ממשלה לשעבר',level:9,power:8,speed:7,hp:115,skin:0xf2c29b,hair:0xd1d5db,suit:0x0f172a,tie:0x0ea5e9,bw:1.14,bh:1.08,bd:1.08,mesh:{head:1,chest:.95,hips:.93,arms:1,legs:1,shirt:0x111827},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Yair%20Lapid%20(D1237-011).jpg?width=400'},
+{name:'גדי אייזנקוט',role:'ראש הממשלה',level:10,power:10,speed:6,hp:130,skin:0xe8b48c,hair:0x9ca3af,suit:0x111827,tie:0x1d4ed8,bw:1.34,bh:1.02,bd:1.28,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xe0f2fe},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Gadi%20Eisenkot%201%20%28cropped%29.jpg?width=400'},
+{name:'נפתלי בנט',role:'ראש ממשלה לשעבר',level:9,power:8,speed:7,hp:115,skin:0xf2c29b,hair:0x6b7280,suit:0x1e293b,tie:0x0ea5e9,kippa:1,bw:1.20,bh:1.0,bd:1.16,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Naftali%20Bennett%20official%20portrait%20%28cropped%29.jpg?width=400'},
+{name:'אביגדור ליברמן',role:'שר ביטחון לשעבר',level:8,power:8,speed:5,hp:110,skin:0xf2c29b,hair:0xd1d5db,suit:0x27272a,tie:0x7c3aed,bw:1.30,bh:1.03,bd:1.26,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Avigdor%20Lieberman%202017.jpg?width=400'},
+{name:'יאיר גולן',role:'יו"ר מפלגה',level:7,power:8,speed:7,hp:110,skin:0xe8b48c,hair:0x9ca3af,suit:0x14532d,tie:0x16a34a,bw:1.20,bh:1.05,bd:1.12,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf0fdf4},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Yair%20Golan%202020%20%281%29.jpg?width=400'},
+{name:'ישראל כץ',role:'שר הביטחון',level:8,power:8,speed:5,hp:110,skin:0xf2c29b,hair:0x6b7280,suit:0x1f2937,tie:0xdc2626,bw:1.28,bh:1.0,bd:1.24,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Israel%20Katz%20in%202024%20%28cropped%29.jpg?width=400'},
+{name:'גדעון סער',role:'שר החוץ',level:7,power:7,speed:6,hp:105,skin:0xf2c29b,hair:0x451a03,suit:0x0f172a,tie:0x2563eb,bw:1.16,bh:1.02,bd:1.10,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xe0f2fe},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Gideon%20Sa%E2%80%99ar%20-%20December%202024%20%28cropped%29.jpg?width=400'},
+{name:'בני גנץ',role:'שר ביטחון לשעבר',level:8,power:9,speed:5,hp:120,skin:0xf2c29b,hair:0xd1d5db,suit:0x1e3a5f,tie:0x2563eb,bw:1.28,bh:1.08,bd:1.22,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Benny%20Gantz%202019%20%28cropped%29.jpg?width=400'},
+{name:'אריה דרעי',role:'שר בכיר לשעבר',level:8,power:7,speed:4,hp:110,skin:0xe8b48c,hair:0x6b7280,suit:0x111827,tie:0x111827,kippa:1,beard:1,bw:1.26,bh:0.98,bd:1.24,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xffffff},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Aryeh%20Deri%20HC%28cropped%29.jpg?width=400'},
+{name:'משה גפני',role:'חבר כנסת',level:6,power:6,speed:4,hp:100,skin:0xf2c29b,hair:0xd1d5db,suit:0x111827,tie:0x111827,kippa:1,beard:1,bw:1.16,bh:0.98,bd:1.12,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xffffff},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Moshe%20Gafni%20%2800370799%29.jpg?width=400'},
+{name:'מירי רגב',role:'שרת התחבורה',level:7,power:7,speed:6,hp:105,skin:0xe8b48c,hair:0x111827,suit:0x7f1d1d,tie:0xdc2626,female:1,bw:1.12,bh:0.99,bd:1.06,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xfdf2f8},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Miri%20Regev%2002%20%28cropped%29.jpg?width=400'},
+{name:'מנסור עבאס',role:'יו"ר רע"ם',level:6,power:6,speed:6,hp:100,skin:0xd9a066,hair:0x111827,suit:0x1f2937,tie:0x059669,beard:1,bw:1.20,bh:1.0,bd:1.16,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf0fdf4},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Mansour%20Abbas%2C%20April%203%202023%20%28cropped%29.jpg?width=400'},
+{name:'איימן עודה',role:'יו"ר חד"ש',level:6,power:6,speed:6,hp:100,skin:0xd9a066,hair:0x6b7280,suit:0x27272a,tie:0x991b1b,bw:1.12,bh:1.02,bd:1.08,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Ayman%20Odeh%20%28portrait%29.jpg?width=400'}];
 var chosen=0,chosenBot=1;
 var kaplanCoupon=false,kaplanActive=false,prosCoupon=false,prosActive=false; /* coupons: armed for the next battle only */
 document.getElementById('couponBtn').onclick=function(){
@@ -217,7 +217,7 @@ var SPECIAL_LABEL={slam:'מיוחד: מפיל לרצפה',fence:'מיוחד: מ�
 document.getElementById('playBtn').onclick=function(){document.getElementById('splash').style.display='none';document.getElementById('lobby').style.display='flex'};
 
 /* ---------- 3D ---------- */
-var scene,camera,renderer,fighters=[],keys={},started=false,paused=false,t=0,crowd=[],crowdBuilt=false,camYaw=0,camPitch=0,over=false,camShake=0,ko=[0,0],koTimer=null,matchId=0;
+var scene,camera,renderer,fighters=[],keys={},started=false,paused=false,t=0,crowd=[],crowdBuilt=false,camYaw=0,camPitch=0,camDist=7.6,over=false,camShake=0,ko=[0,0],koTimer=null,matchId=0;
 function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.75:r,metalness:.08})}
 function box(parent,w,h,d,c,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
 function cyl(parent,rt,rb,h,c,x,y,z){var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,14),mat(c));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
@@ -489,7 +489,7 @@ function attachGlb(f){
   var fat=f.m.name==='איתמר בן גביר'; /* clearly fuller/wider body than the others */
   /* per-minister body fit: width/depth/height from the character table;
      head, neck and fists are counter-scaled below so they never distort */
-  var fatX=fat?1.28:(f.m.bw||1),fatZ=fat?1.26:(f.m.bd||1);
+  var fatX=fat?1.40:(f.m.bw||1),fatZ=fat?1.36:(f.m.bd||1); /* Ben Gvir still the fullest */
   f.bodyW=fatX;f.bodyD=fatZ;f.bodyH=bh;
   model.scale.set(base*fatX,base,base*fatZ);
   model.traverse(function(o){if(o.isMesh){o.castShadow=true;
@@ -697,6 +697,7 @@ addEventListener('mousemove',function(e){
  else{camYaw=-(e.clientX/innerWidth-.5)*4.4;camPitch=(e.clientY/innerHeight-.5)*1.5}
 });
 addEventListener('resize',function(){if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}});
+addEventListener('wheel',function(e){if(!started)return;e.preventDefault();camDist=Math.max(3.2,Math.min(14,camDist*Math.exp(e.deltaY*.001)))},{passive:false}); /* mouse wheel zoom in/out in the arena */
 
 document.getElementById('startBtn').onclick=function(){
  kaplanActive=kaplanCoupon;kaplanCoupon=false;prosActive=prosCoupon;prosCoupon=false;
@@ -885,7 +886,7 @@ function animate(){
  var mid=(a.x+b.x)/2,midZ=((a.z||0)+(b.z||0))/2;
  var shx=0,shy=0;
  if(camShake>0){camShake--;shx=(Math.random()-.5)*.09*camShake;shy=(Math.random()-.5)*.07*camShake}
- camera.position.set(mid+Math.sin(camYaw)*7.6+shx,Math.max(.7,3.2+camPitch*4)+shy,midZ+Math.cos(camYaw)*7.6);
+ camera.position.set(mid+Math.sin(camYaw)*camDist+shx,Math.max(.7,(3.2+camPitch*4)*camDist/7.6)+shy,midZ+Math.cos(camYaw)*camDist);
  camera.lookAt(mid,1.85,midZ);
  var sb=document.querySelector('[data-k="special"]');
  if(sb)sb.style.opacity=a.specCool>0?.35:1;
