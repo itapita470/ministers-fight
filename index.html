@@ -53,7 +53,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798839500';
+</style></head><body><script>var GAME_VERSION='1798840500';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -458,9 +458,12 @@ function attachBgHead(f){try{
    var fi=Math.max(0,Math.min(NB-1,t*NB-.5)),i0=Math.floor(fi),i1=Math.min(NB-1,i0+1),fr=fi-i0;
    var xlo=lo[i0]+(lo[i1]-lo[i0])*fr,xhi=hi[i0]+(hi[i1]-hi[i0])*fr;
    var yprof=Math.sqrt(Math.max(0,1-Math.pow((y-bct.y)/(bsz.y/2),2)));
-   var rz=bsz.z/2*(0.3+0.7*yprof);
+   var cxr=(xlo+xhi)/2,hwr=(xhi-xlo)/2*1.04; /* cap a touch wider than silhouette */
    for(j2=0;j2<=NU;j2++){var u=-1+2*j2/NU;
-    cp.push(xlo+(xhi-xlo)*(u+1)/2,y,bct.z-rz*Math.sqrt(Math.max(0,1-u*u))) } }
+    /* cap BEHIND the whole textured shell at every x (z<=bb.min.z), bulging back
+       in the middle: from behind it always occludes the shell, no face peeks around
+       it (Eisenkot showed a face on the back of his head instead of hair) */
+    cp.push(cxr+hwr*u,y,bb.min.z-bsz.z*(0.02+0.10*yprof*(1-u*u))) } }
   for(i2=0;i2<NY;i2++)for(j2=0;j2<NU;j2++){var a=i2*(NU+1)+j2,b=a+1,c=a+NU+1,d=c+1;ci.push(a,b,c,b,d,c)}
   var cg=new THREE.BufferGeometry();
   cg.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));cg.setIndex(ci);cg.computeVertexNormals();
@@ -472,7 +475,14 @@ function attachBgHead(f){try{
   var wasArr=Array.isArray(o.material);
   var mats=(wasArr?o.material:[o.material]).map(function(mt){
    var tex=mt&&mt.map;if(tex){tex.encoding=THREE.LinearEncoding;tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;tex.needsUpdate=true}/*no sRGB decode: renderer output is linear, decoding here gamma-darkened faces to black*/;
-   return new THREE.MeshBasicMaterial({map:tex||null,color:0xffffff,toneMapped:false,side:cfg.mint?THREE.FrontSide:THREE.DoubleSide})});
+   var hm2=new THREE.MeshBasicMaterial({map:tex||null,color:0xffffff,toneMapped:false,side:cfg.mint?THREE.FrontSide:THREE.DoubleSide});
+   if(cfg.mint){/* Mint solid's back surface carries stretched face texture: drop
+      fragments whose local normal points backwards (-Z), leaving only hair cap behind */
+    hm2.onBeforeCompile=function(sh){
+     sh.vertexShader='varying float vHeadNz;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vHeadNz=normal.z;');
+     sh.fragmentShader='varying float vHeadNz;\n'+sh.fragmentShader.replace('void main() {','void main() { if(vHeadNz<-0.15) discard;')};
+    hm2.customProgramCacheKey=function(){return 'minthead-back'};}
+   return hm2});
   o.material=wasArr?mats:mats[0]}});
  wrap.add(hm);f.bones.Head.add(wrap);f.bgHead=wrap;
  if(f.faceCap){f.faceCap.parent&&f.faceCap.parent.remove(f.faceCap);f.faceCap=null}
