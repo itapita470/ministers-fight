@@ -53,7 +53,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798843600';
+</style></head><body><script>var GAME_VERSION='1798844600';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -750,7 +750,7 @@ function updateMinis(){
    m.hitT--;
    if(m.hitT<=0){
     m.hitT=52;
-    var d=.75;
+    var d=1.5;
     if(document.getElementById('mode').value==='bot'&&owner===fighters[1])d*=.62;
     if(opp.block)d*=.25;
     opp.lastHitAt=Date.now();
