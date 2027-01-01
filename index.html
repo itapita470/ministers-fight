@@ -555,7 +555,7 @@ function animate(){
  var mid=(a.x+b.x)/2,midZ=((a.z||0)+(b.z||0))/2;
  var shx=0,shy=0;
  if(camShake>0){camShake--;shx=(Math.random()-.5)*.09*camShake;shy=(Math.random()-.5)*.07*camShake}
- camera.position.set(mid+Math.sin(camYaw)*9.5+shx,3.4+camPitch*4+shy,midZ+Math.cos(camYaw)*9.5);
+ camera.position.set(mid+Math.sin(camYaw)*6.8+shx,2.7+camPitch*4+shy,midZ+Math.cos(camYaw)*6.8);
  camera.lookAt(mid,1.45,midZ);
  var sb=document.querySelector('[data-k="special"]');
  if(sb)sb.style.opacity=a.specCool>0?.35:1;
