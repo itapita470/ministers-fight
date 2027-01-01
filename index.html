@@ -53,7 +53,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798838600';
+</style></head><body><script>var GAME_VERSION='1798839500';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -581,7 +581,10 @@ function attack(f,opp,type){
  if(spec)f.specCool=600; /* 10s special cooldown */
  sfx(type);
  var lx=opp.x-f.x,lz=(opp.z||0)-(f.z||0),ld=Math.hypot(lx,lz);
- if(ld>1.3&&ld<3.4){var step=spec?.7:.45;f.x+=lx/ld*step;f.z=(f.z||0)+lz/ld*step} /* step in so hits connect */
+ /* real step-in: close to fist-to-face / foot-to-body distance over ~12 frames,
+    so the strike visibly lands instead of swinging in the air */
+ var wantD=spec?1.05:(type==='kick'?1.30:1.02);
+ if(ld>wantD&&ld<3.4){var step=Math.min(ld-wantD,1.25);f.stepT=12;f.stepVx=lx/ld*step/12;f.stepVz=lz/ld*step/12}
  setTimeout(function(){
   if(paused||over||opp.dead||f.dead||f.stun>0||f.fly)return; /* getting hit cancels your swing: no trading blows */
   var adx=opp.x-f.x,adz=(opp.z||0)-(f.z||0),ad=Math.hypot(adx,adz);
@@ -604,6 +607,7 @@ function attack(f,opp,type){
    /* stun: whoever gets hit cannot attack back right away, so no spam-trading */
    opp.atk=0;opp.stun=Math.max(opp.stun,wasBlock?10:(spec?40:(type==='kick'?30:22)));
    var ux=ad>.01?adx/ad:(f.flip?-1:1),uz=ad>.01?adz/ad:0;
+    opp.recoilT=wasBlock?8:(spec?18:(type==='kick'?16:14));opp.recoilX=ux;opp.recoilZ=uz;opp.recoilSide=f.hookPunch?1:0; /* head/body snap back from the blow */
    if(spec&&opp.hp>0){
     /* special move type is fixed per minister (see SPECIAL_TYPE) */
     var stype=wasBlock?'fence':(SPECIAL_TYPE[f.m.name]||'fence');
@@ -791,6 +795,8 @@ function animate(){
  }
  fighters.forEach(function(f){
   if(f.stun>0)f.stun--;
+   if(f.stepT>0){f.stepT--;f.x+=f.stepVx||0;f.z=(f.z||0)+(f.stepVz||0);f.walk+=.35}
+   var rec=f.recoilT>0?Math.pow(Math.min(1,f.recoilT/10),.7):0;if(f.recoilT>0)f.recoilT--;
   if(f.specCool>0)f.specCool--;
   if(f.kbX||f.kbZ){f.x+=f.kbX;f.z=(f.z||0)+f.kbZ;f.kbX*=.8;f.kbZ*=.8;
    if(Math.abs(f.kbX)<.004)f.kbX=0;if(Math.abs(f.kbZ)<.004)f.kbZ=0}
@@ -826,14 +832,15 @@ function animate(){
   var bob=f.dead?0:Math.abs(Math.sin(t*6+f.x))*.05;
   if(f.hitT>0)f.hitT--;f.root.position.set(f.x+(f.hitT?Math.sin(t*90)*.045*f.hitT/10:0),f.y+bob,f.z||0);
   var foe=f===fighters[0]?fighters[1]:fighters[0];f.root.rotation.y=Math.atan2(foe.x-f.x,(foe.z||0)-(f.z||0))-punch*.38+kick*.3;
-  var lunge=Math.max(0,punch)*.16+Math.max(0,kick)*.1,ldx=foe.x-f.x,ldz=(foe.z||0)-(f.z||0),ldl=Math.hypot(ldx,ldz)||1;
+  var lunge=Math.max(0,punch)*.30+Math.max(0,kick)*.22,ldx=foe.x-f.x,ldz=(foe.z||0)-(f.z||0),ldl=Math.hypot(ldx,ldz)||1;
   f.root.position.x+=ldx/ldl*lunge;f.root.position.z+=ldz/ldl*lunge;
+   if(rec>0){f.root.position.x+=(f.recoilX||0)*.26*rec;f.root.position.z+=(f.recoilZ||0)*.26*rec} /* knocked back by the hit */
   f.root.position.y+=Math.min(0,atkV)*.09+Math.max(0,kick)*.07; /* crouch into the windup, rise through the kick */
   if(f.dead){f.fall=Math.min(1,f.fall+.035);f.root.rotation.x=-f.fall*Math.PI/2;f.root.position.y=f.y+.25*f.fall}
   else if(f.fly){var fp2=f.fly.t/f.fly.dur;f.root.rotation.x=-fp2*Math.PI*1.6;f.root.rotation.y+=fp2*2.2}
   else if(f.climb){var cp2=f.climb.t/f.climb.dur;f.root.rotation.x=-Math.sin(cp2*Math.PI)*.55}
   else if(f.downT>0){var dp=Math.min(1,f.downT/55);f.root.rotation.x=-dp*Math.PI/2;f.root.position.y=f.y+.25*dp}
-  else f.root.rotation.x=f.stun>0?-.28*Math.min(1,f.stun/14):0; /* reeling from the hit */
+  else f.root.rotation.x=(f.stun>0?-.28*Math.min(1,f.stun/14):0)-.38*rec; /* reeling: whole body rocks back */
   if(f.glb){
    var moving=Math.hypot(f.x-(f.prevX==null?f.x:f.prevX),(f.z||0)-(f.prevZ==null?(f.z||0):f.prevZ))>.004;f.prevX=f.x;f.prevZ=f.z||0;
    var want=f.dead?'Idle':(moving?'Walk':'Idle');
@@ -852,8 +859,19 @@ function animate(){
    if(punch!==0){ /* only the right arm punches; left stays in guard */
     var k=Math.max(-.45,Math.min(1.12,punch));
     var hook=f.atkType==='special'||f.hookPunch;
-    var extH=hook?[0,1.61,.50]:[-.08,1.60,.58];      /* hook across / straight out */
-    var extE=hook?[-.40,1.50,.22]:[-.14,1.50,.28];   /* elbow out for hook, in line for straight */
+    var extH=hook?[0,1.61,.50]:[-.08,1.60,.58];      /* fallback if foe head unknown */
+    var extE=hook?[-.40,1.50,.22]:[-.14,1.50,.28];
+    try{ /* aim the fist AT the foe's face: face height, ending on the face surface */
+     var faceW=new THREE.Vector3(foe.x,1.92+(foe.y||0),foe.z||0);
+     if(foe.bones&&foe.bones.Head){foe.bones.Head.getWorldPosition(faceW);faceW.y+=.10}
+     var fdx=foe.x-f.x,fdz=(foe.z||0)-(f.z||0),fdl=Math.hypot(fdx,fdz)||1;fdx/=fdl;fdz/=fdl;
+     faceW.x-=fdx*.15;faceW.z-=fdz*.15; /* stop on the face, not through it */
+     if(hook){faceW.x+=-fdz*.13;faceW.z+=fdx*.13} /* hook lands on the side of the face */
+     f.root.updateMatrixWorld(true);
+     var loc=f.glb.worldToLocal(faceW.clone());
+     extH=[loc.x/(f.m.female?.9:1),loc.y/(f.m.female?.93:1),loc.z];
+     extE=hook?[-.40,1.50,.22]:[extH[0]*.45,1.48,extH[2]*.38];
+    }catch(e){}
     rHand=lerp3(gRh,extH,k);rElbow=lerp3(gRe,extE,k);
     if(hook){var arc=Math.sin(Math.PI*Math.max(0,Math.min(1,k)));rHand[0]-=arc*.17;rHand[1]+=arc*.03}
    }
@@ -862,11 +880,30 @@ function animate(){
    }else if(f.climb){ /* climbing back in: both hands up on the ropes */
     gLh=[.24,1.86,.30];gLe=[.38,1.56,.16];rHand=[-.24,1.86,.30];rElbow=[-.38,1.56,.16];
    }
-   if(B.Chest){B.Chest.rotation.x=punch*.18-kick*.26;B.Chest.rotation.y=-punch*.5+kick*.45;B.Chest.rotation.z=punch*.08-kick*.18}
+   if(B.Chest){B.Chest.rotation.x=punch*.18-kick*.26-.30*rec;B.Chest.rotation.y=-punch*.5+kick*.45;B.Chest.rotation.z=punch*.08-kick*.18+.22*rec*(f.recoilSide?1:-.4)}
+   if(B.Head&&rec>0){B.Head.rotation.set(-.55*rec,0,.38*rec*(f.recoilSide?1:-.35))} /* head snaps back/sideways */
    f.root.updateMatrixWorld(true);
    poseArm(f,'L',gLh,gLe);f.root.updateMatrixWorld(true);poseArm(f,'R',rHand,rElbow);
-   if(B.UpperLeg_R){B.UpperLeg_R.rotation.x=-kick*2.0;B.UpperLeg_R.rotation.z=kick*.35}
-   if(B.LowerLeg_R)B.LowerLeg_R.rotation.x=kick*(1-kick)*2.2;
+   if(kick!==0&&B.UpperLeg_R&&B.LowerLeg_R){ /* kick aimed AT the foe's body, foot lands on the torso */
+    try{
+     var footB=B.Foot_R||(B.LowerLeg_R.children||[]).filter(function(c){return c.isBone})[0];
+     if(footB){
+      f.root.updateMatrixWorld(true);
+      var curF=new THREE.Vector3(),hipW=new THREE.Vector3();
+      footB.getWorldPosition(curF);B.UpperLeg_R.getWorldPosition(hipW);
+      var torsoW=new THREE.Vector3(foe.x,1.30+(foe.y||0),foe.z||0);
+      if(foe.bones&&foe.bones.Chest){foe.bones.Chest.getWorldPosition(torsoW);torsoW.y-=.18}
+      var kdx=foe.x-f.x,kdz=(foe.z||0)-(f.z||0),kdl=Math.hypot(kdx,kdz)||1;kdx/=kdl;kdz/=kdl;
+      torsoW.x-=kdx*.26;torsoW.z-=kdz*.26; /* foot stops on the body surface */
+      var kk=Math.max(-.35,Math.min(1.08,kick));
+      var footT=curF.clone().lerp(torsoW,kk);
+      var kneeT=hipW.clone().lerp(footT,.5);kneeT.y+=.20*Math.max(0,kk); /* knee up through the kick */
+      aimBone(B.UpperLeg_R,B.LowerLeg_R,kneeT);f.root.updateMatrixWorld(true);
+      aimBone(B.LowerLeg_R,footB,footT);
+     }else throw 0;
+    }catch(e){B.UpperLeg_R.rotation.x=-kick*2.0;B.UpperLeg_R.rotation.z=kick*.35;
+     if(B.LowerLeg_R)B.LowerLeg_R.rotation.x=kick*(1-kick)*2.2}
+   }
   }else{
   /* fighting stance + limb animation */
   /* boxer guard: both fists up by the face; only the right arm punches */
