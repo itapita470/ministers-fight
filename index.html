@@ -25,7 +25,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #startBtn{background:linear-gradient(#ef4444,#991b1b);color:#fff;font-size:24px;padding:14px 44px;box-shadow:0 7px 0 #450a0a}
 .hud{position:fixed;top:10px;left:10px;right:10px;display:none;justify-content:space-between;z-index:5;gap:10px;direction:ltr}
 .bar{flex:1;background:#000a;border:2px solid #b45309;border-radius:10px;padding:7px}
-.bar b{color:#fde68a}.hpwrap{background:#3f0d0d;height:16px;border-radius:6px;overflow:hidden;margin-top:4px}
+.bar b{color:#fde68a}.ko{color:#facc15;font-size:18px;letter-spacing:3px;margin-inline-start:8px;text-shadow:0 0 8px #b45309}.hpwrap{background:#3f0d0d;height:16px;border-radius:6px;overflow:hidden;margin-top:4px}
 .hp{height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#a3e635);transition:width .25s}
 .shwrap{background:#0b2447;height:11px;border-radius:6px;overflow:hidden;margin-top:4px;border:1px solid #38bdf8}
 .sh{height:100%;width:100%;background:linear-gradient(90deg,#0284c7,#38bdf8,#bae6fd);transition:width .25s}
@@ -40,7 +40,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798825200';
+</style></head><body><script>var GAME_VERSION='1798825600';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -66,7 +66,7 @@ document.body.appendChild(d);});}}catch(e){}</script>
  <button id="startBtn">התחל קרב</button>
  <div style="color:#d6d3d1;font-size:14px;text-align:center">שחקן 1: A/D שמאל-ימין · W/S קדימה-אחורה · רווח קפיצה · F אגרוף · G בעיטה · R מכה מיוחדת · E/Shift חסימה<br>שחקן 2: חצים לכל הכיוונים · , אגרוף · . בעיטה · N מכה מיוחדת · / קפיצה · M חסימה · עכבר = מבט · ESC = השהייה</div>
 </div>
-<div class="hud" id="hud"><div class="bar"><b id="n1"></b><div class="shwrap"><div class="sh" id="sh1"></div></div><div class="hpwrap"><div class="hp" id="hp1"></div></div></div><div class="bar"><b id="n2"></b><div class="shwrap"><div class="sh" id="sh2"></div></div><div class="hpwrap"><div class="hp" id="hp2"></div></div></div></div>
+<div class="hud" id="hud"><div class="bar"><b id="n1"></b><span class="ko" id="ko1" title="נוקאוטים"></span><div class="shwrap"><div class="sh" id="sh1"></div></div><div class="hpwrap"><div class="hp" id="hp1"></div></div></div><div class="bar"><b id="n2"></b><span class="ko" id="ko2" title="נוקאוטים"></span><div class="shwrap"><div class="sh" id="sh2"></div></div><div class="hpwrap"><div class="hp" id="hp2"></div></div></div></div>
 <div id="flash"></div>
 <div id="winText"><div id="winName"></div></div>
 <div id="pause"><h2 style="color:#facc15;font-size:40px;margin:0">השהייה</h2><button id="resumeBtn">המשך קרב</button><button id="lobbyBtn">חזרה ללובי</button></div>
@@ -155,7 +155,7 @@ makeCards(document.getElementById('botCards'),1,function(i){chosenBot=i});
 document.getElementById('playBtn').onclick=function(){document.getElementById('splash').style.display='none';document.getElementById('lobby').style.display='flex'};
 
 /* ---------- 3D ---------- */
-var scene,camera,renderer,fighters=[],keys={},started=false,paused=false,t=0,crowd=[],crowdBuilt=false,camYaw=0,camPitch=0,over=false,camShake=0;
+var scene,camera,renderer,fighters=[],keys={},started=false,paused=false,t=0,crowd=[],crowdBuilt=false,camYaw=0,camPitch=0,over=false,camShake=0,ko=[0,0],koTimer=null,matchId=0;
 function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.75:r,metalness:.08})}
 function box(parent,w,h,d,c,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
 function cyl(parent,rt,rb,h,c,x,y,z){var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,14),mat(c));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
@@ -423,7 +423,8 @@ function makeFighter(m,x,flip){
  if(f.m.female?glbWoman:glbMan)attachGlb(f);
  return f;
 }
-function updateHud(){document.getElementById('hp1').style.width=fighters[0].hp+'%';document.getElementById('hp2').style.width=fighters[1].hp+'%';document.getElementById('sh1').style.width=(fighters[0].shield/50*100)+'%';document.getElementById('sh2').style.width=(fighters[1].shield/50*100)+'%'}
+function koDots(n){return '●'.repeat(n)+'○'.repeat(Math.max(0,3-n))}
+function updateHud(){document.getElementById('ko1').textContent=koDots(ko[0]);document.getElementById('ko2').textContent=koDots(ko[1]);document.getElementById('hp1').style.width=fighters[0].hp+'%';document.getElementById('hp2').style.width=fighters[1].hp+'%';document.getElementById('sh1').style.width=(fighters[0].shield/50*100)+'%';document.getElementById('sh2').style.width=(fighters[1].shield/50*100)+'%'}
 function flashHit(f){try{f.root.traverse(function(o){if(o.isMesh&&o.material&&o.material.emissive){
  if(o.userData._em==null)o.userData._em=o.material.emissive.getHex();
  o.material=o.material.clone();o.material.emissive=new THREE.Color(0xff2222);
@@ -439,7 +440,7 @@ function attack(f,opp,type){
  var lx=opp.x-f.x,lz=(opp.z||0)-(f.z||0),ld=Math.hypot(lx,lz);
  if(ld>1.3&&ld<3.4){var step=spec?.7:.45;f.x+=lx/ld*step;f.z=(f.z||0)+lz/ld*step} /* step in so hits connect */
  setTimeout(function(){
-  if(paused||opp.dead||f.dead||f.stun>0||f.fly)return; /* getting hit cancels your swing: no trading blows */
+  if(paused||over||opp.dead||f.dead||f.stun>0||f.fly)return; /* getting hit cancels your swing: no trading blows */
   var adx=opp.x-f.x,adz=(opp.z||0)-(f.z||0),ad=Math.hypot(adx,adz);
   if(ad<(spec?2.9:(type==='kick'?2.6:2.3))){
    var d=spec?24+f.m.power:((type==='kick'?18:8)+f.m.power*(type==='kick'?.85:.55));
@@ -478,12 +479,31 @@ function attack(f,opp,type){
    }
    updateHud();
    if(opp.hp<=0&&!over){over=true;opp.dead=true;opp.fly=null;
-    document.getElementById('winName').textContent=f.m.name+' ניצח!';
-    document.getElementById('winText').style.display='flex';sfx('win');
-    setTimeout(backToLobby,3000);}
+    var scorer=f===fighters[0]?0:1;ko[scorer]++;updateHud();
+    var mid=matchId;
+    if(ko[scorer]>=3){
+     document.getElementById('winName').textContent=f.m.name+' ניצח סופית!';
+     document.getElementById('winText').style.display='flex';sfx('win');
+     koTimer=setTimeout(function(){if(mid===matchId)backToLobby()},3000);
+    }else{
+     document.getElementById('winName').textContent='נוקאוט! '+f.m.name+' '+ko[scorer]+'/3';
+     document.getElementById('winText').style.display='flex';sfx('crash');
+     koTimer=setTimeout(function(){
+      if(mid!==matchId||!started)return;
+      fighters.forEach(function(g,i){
+       g.hp=100;g.shield=50;g.x=i?2.4:-2.4;g.z=0;g.y=0;g.vy=0;
+       g.dead=false;g.fall=0;g.atk=0;g.cool=0;g.specCool=0;g.stun=0;
+       g.fly=null;g.downT=0;g.kbX=0;g.kbZ=0;g.block=false;g.hitT=0;
+       g.lastHitAt=Date.now();g.root.rotation.x=0;g.root.position.set(g.x,0,0);
+      });
+      document.getElementById('winText').style.display='none';
+      updateHud();over=false;
+     },2600);
+    }}
   }},spec?430:(type==='kick'?380:300));
 }
 function backToLobby(){
+ matchId++;if(koTimer){clearTimeout(koTimer);koTimer=null}
  if(document.exitPointerLock)document.exitPointerLock();
  started=false;over=false;paused=false;
  document.getElementById('winText').style.display='none';
@@ -536,7 +556,7 @@ document.getElementById('startBtn').onclick=function(){
  fighters=[makeFighter(MINISTERS[chosen],-2.4,false),makeFighter(MINISTERS[chosenBot],2.4,true)];
  document.getElementById('n1').textContent=fighters[0].m.name;
  document.getElementById('n2').textContent=fighters[1].m.name;
- updateHud();over=false;paused=false;
+ ko=[0,0];matchId++;if(koTimer){clearTimeout(koTimer);koTimer=null}updateHud();over=false;paused=false;
  if(!started){started=true;animate()}else started=true;
 };
 function control(f,opp,l,r,j,p,k,bl,fwd,back,sp2){
