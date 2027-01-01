@@ -53,7 +53,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798836200';
+</style></head><body><script>var GAME_VERSION='1798837100';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -291,7 +291,7 @@ function buildArena(type){
 
 function makeFighterFallback(m,x,flip){
  var root=new THREE.Group();root.position.set(x,0,0);root.rotation.y=flip?-Math.PI/2:Math.PI/2;
- var body=new THREE.Group();body.scale.set(1.35,1.35,1.35); /* fighters clearly bigger */root.add(body);
+ var body=new THREE.Group();body.scale.set(1.35*(m.bw||1),1.35*(m.bh||1),1.35*(m.bd||1)); /* fighters bigger, body fitted per minister */root.add(body);
  var suit=mat(m.suit,.6),dark=mat(0x111827,.8),skin=mat(m.skin,.5),shirt=mat(0xf8fafc,.55);
  skin.emissive=new THREE.Color(m.skin).multiplyScalar(.38); /* bright clean face, no shadow-black */
  function seg(parent,r1,r2,len,material,y){ /* tapered limb segment hanging down */
@@ -349,7 +349,7 @@ function makeFighterFallback(m,x,flip){
  var armL=arm(-1),armR=arm(1);
  /* neck + head in correct proportion */
  seg(body,.085,.1,.18,skin,1.98);
- var head=new THREE.Group();head.position.set(0,2.22,0);body.add(head);
+ var head=new THREE.Group();head.position.set(0,2.22,0);head.scale.set(1/(m.bw||1),1/(m.bh||1),1/(m.bd||1));body.add(head); /* head never distorts */
  var skull=ball(head,.205,skin,0,0,0,.92,1.12,.98);     /* skull */
  ball(head,.13,skin,0,-.14,.05,1,.8,.9);                /* jaw */
  ball(head,.045,skin,-.19,-.01,0,.5,1,.7);              /* ears */
@@ -416,7 +416,7 @@ if(window.GLB_REGEVHEAD_B64)parseGlb(GLB_REGEVHEAD_B64,function(g){glbRegevHead=
 if(window.GLB_KATZHEAD_B64)parseGlb(GLB_KATZHEAD_B64,function(g){glbKatzHead=g},'katzhead');
 function attachBgHead(f){try{
  /* real mesh heads generated from each minister's photo (image-to-3D), attached to Head bone */
- var cfg={'איתמר בן גביר':{g:function(){return glbBgHead},sx:.49/1.28,sy:.49,sz:.49/1.26,y:-.035,z:-.01},
+ var cfg={'איתמר בן גביר':{g:function(){return glbBgHead},sx:.49,sy:.49,sz:.49,y:-.035,z:-.01},
           'ביבי נתניהו':{g:function(){return glbBibiHead},sx:.52,sy:.52,sz:.52,y:-.048,z:-.026},
           'אחמד טיבי':{g:function(){return glbTibiHead},sx:.77,sy:.77,sz:.77,y:-.177,z:-.054},
           'טלי גוטליב':{g:function(){return glbGotlivHead},sx:.37,sy:.37,sz:.37,y:.025,z:-.01,ry:-Math.PI/2},
@@ -435,7 +435,7 @@ function attachBgHead(f){try{
           'מירי רגב':{g:function(){return glbRegevHead},mint:1,back:0x5a3a26,sx:4.72,sy:4.72,sz:4.72,x:-0.0,y:-0.211,z:0.081},
           'ישראל כץ':{g:function(){return glbKatzHead},mint:1,back:0x8a8a8a,sx:4.98,sy:4.98,sz:4.98,x:-0.0,y:-0.236,z:0.087}}[f.m.name];
  if(!cfg||!cfg.g()||!f.bones||!f.bones.Head||f.bgHead)return;
- var wrap=new THREE.Group();wrap.scale.set(cfg.sx,cfg.sy,cfg.sz);wrap.position.set(cfg.x||0,cfg.y,cfg.z);if(cfg.ry)wrap.rotation.y=cfg.ry; /* BG: divide out the fat-body widening */
+ var wrap=new THREE.Group();wrap.scale.set(cfg.sx/(f.bodyW||1),cfg.sy/(f.bodyH||1),cfg.sz/(f.bodyD||1)); /* counter body fit: head never distorts */wrap.position.set(cfg.x||0,cfg.y,cfg.z);if(cfg.ry)wrap.rotation.y=cfg.ry; /* BG: divide out the fat-body widening */
  var hm=cfg.g().scene.clone(true);
  if(cfg.mint){ /* Mint depth heads are a thin front shell: thicken Z to real head depth (front plane fixed)
     and add a solid back-of-head cap in hair/skin colour, so no face shows from behind */
@@ -487,7 +487,10 @@ function attachGlb(f){
   var bh=f.m.bh||1;
   var base=(f.m.female?1.24:1.18)*bh;
   var fat=f.m.name==='איתמר בן גביר'; /* clearly fuller/wider body than the others */
-  var fatX=fat?1.28:1,fatZ=fat?1.26:1;
+  /* per-minister body fit: width/depth/height from the character table;
+     head, neck and fists are counter-scaled below so they never distort */
+  var fatX=fat?1.28:(f.m.bw||1),fatZ=fat?1.26:(f.m.bd||1);
+  f.bodyW=fatX;f.bodyD=fatZ;f.bodyH=bh;
   model.scale.set(base*fatX,base,base*fatZ);
   model.traverse(function(o){if(o.isMesh){o.castShadow=true;
    /* material is an ARRAY of groups: handle every entry, hide the body model's own
@@ -508,7 +511,7 @@ function attachGlb(f){
   /* closed fists: skin balls over both hands so punches read as a fist, not an open hand */
   ['Hand_R','Hand_L'].forEach(function(hn){var hb=bones[hn];if(!hb)return;
    var fist=new THREE.Mesh(new THREE.SphereGeometry(.08,18,14),mat(f.m.skin,.5));
-   fist.scale.set(1/fatX,1.2,1.15/fatZ);fist.position.set(0,-.045,.01);fist.castShadow=true;hb.add(fist);
+   fist.scale.set(1/fatX,1.2/bh,1.15/fatZ);fist.position.set(0,-.045,.01);fist.castShadow=true;hb.add(fist);
    [-.045,-.015,.015,.045].forEach(function(kx){
     var kn=new THREE.Mesh(new THREE.SphereGeometry(.026,10,8),mat(f.m.skin,.5));
     kn.position.set(kx/fatX,-.115,.035);hb.add(kn)})});
@@ -518,19 +521,31 @@ function attachGlb(f){
    /* clean bright skull replacing the hidden original head: no dark patches */
    var skull=new THREE.Mesh(new THREE.SphereGeometry(.092,24,18),
      new THREE.MeshBasicMaterial({color:new THREE.Color(f.m.skin).lerp(new THREE.Color(0xffffff),.28),toneMapped:false}));
-   skull.scale.set(.95/fatX,1.3,1.15/fatZ);skull.position.set(0,.075,.005);head.add(skull);f.skullMesh=skull;
+   skull.scale.set(.95/fatX,1.3/bh,1.15/fatZ);skull.position.set(0,.075,.005);head.add(skull);f.skullMesh=skull;
    var tex=new THREE.TextureLoader().load(f.m.photo);
    tex.encoding=THREE.LinearEncoding/*no sRGB decode: renderer output is linear, decoding here gamma-darkened faces to black*/;tex.repeat.set(.46,.44);tex.offset.set(.27,.5);
    var face=new THREE.Mesh(new THREE.SphereGeometry(.128,32,24,Math.PI/2-.72,1.44,.5,1.65),
      new THREE.MeshBasicMaterial({map:tex,color:0xffffff,toneMapped:false}));
-   face.scale.set(1/fatX,1,1/fatZ);face.position.set(0,.075,.016);head.add(face);f.faceCap=face;
+   face.scale.set(1/fatX,1/bh,1/fatZ);face.position.set(0,.075,.016);head.add(face);f.faceCap=face;
    if(f.m.kippa){var kp=new THREE.Mesh(new THREE.CylinderGeometry(.082,.095,.03,16),mat(0xf8fafc,.8));
-     kp.position.set(0,.195,-.025);kp.rotation.x=-.12;head.add(kp);f.kippaMesh=kp}
+     kp.scale.set(1/fatX,1/bh,1/fatZ);kp.position.set(0,.195,-.025);kp.rotation.x=-.12;head.add(kp);f.kippaMesh=kp}
    if(f.m.female){f.hairMeshes=[];[-.14,.14].forEach(function(dx){
      var hr=new THREE.Mesh(new THREE.SphereGeometry(.09,14,12),mat(f.m.hair,.85));
-     hr.scale.set(.6,3.2,.8);hr.position.set(dx,-.18,-.05);head.add(hr);f.hairMeshes.push(hr)});
+     hr.scale.set(.6/fatX,3.2/bh,.8/fatZ);hr.position.set(dx/fatX,-.18,-.05);head.add(hr);f.hairMeshes.push(hr)});
     var hb=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),mat(f.m.hair,.85));
-    hb.scale.set(1.1,2.6,.55);hb.position.set(0,-.16,-.11);head.add(hb);f.hairMeshes.push(hb)}
+    hb.scale.set(1.1/fatX,2.6/bh,.55/fatZ);hb.position.set(0,-.16,-.11);head.add(hb);f.hairMeshes.push(hb)}
+  }
+  /* neck bridging torso to head with no gap, plus a shirt collar at its base;
+     counter-scaled so body width/height never stretches it */
+  if(bones.Neck){
+   var neckMat=mat(f.m.skin,.55);neckMat.emissive=new THREE.Color(f.m.skin).multiplyScalar(.3);
+   var neck=new THREE.Mesh(new THREE.CylinderGeometry(.056,.074,.34,16),neckMat);
+   neck.scale.set(1/fatX,1/bh,1/fatZ);neck.position.set(0,.005,-.004);neck.castShadow=true;
+   bones.Neck.add(neck);
+   var collar=new THREE.Mesh(new THREE.CylinderGeometry(.082,.098,.09,16),
+     mat(f.m.mesh?f.m.mesh.shirt:0xf8fafc,.6));
+   collar.scale.set(1/fatX,1/bh,1/fatZ);collar.position.set(0,-.125,-.004);
+   bones.Neck.add(collar);
   }
   if(fat&&bones.Spine){ /* big belly in suit colour, clearly fuller than the others */
    var belly=new THREE.Mesh(new THREE.SphereGeometry(.19,24,18),mat(f.m.suit,.65));
@@ -561,6 +576,7 @@ function attack(f,opp,type){
  if(type==='special'&&f.specCool>0)return;
  var spec=type==='special';
  f.atkDur=spec?44:(type==='kick'?36:31);f.atk=f.atkDur;f.atkType=type;
+ if(type==='punch')f.hookPunch=!f.hookPunch; /* alternate a clear straight and a clear hook */
  f.cool=Math.round((spec?55:(type==='kick'?58:34))*10/(5+f.m.speed)); /* faster minister = faster attacks */
  if(spec)f.specCool=600; /* 10s special cooldown */
  sfx(type);
@@ -720,6 +736,30 @@ function atkCurve(p){if(p<=0||p>=1)return 0;
  if(p<.55){var q=(p-.3)/.25;return -.42+1.5*q*q} /* strike, accelerating, slight overshoot */
  if(p<.68){var h=(p-.55)/.13;return 1.08-.08*h} /* hold at full extension */
  var r=(p-.68)/.32;return 1-r*r*(3-2*r)} /* recover */
+/* ---- boxer guard + one-arm punch by 2-bone IK ----
+   Targets are in model space. Both fists live up by the face (guard) at rest,
+   while moving and while kicking; only the right arm leaves guard to punch
+   (straight or hook), the left fist stays glued to the face, then the
+   punching arm returns to guard as the attack curve recovers. */
+function aimBone(bone,child,targetW){
+ var bp=new THREE.Vector3(),cp=new THREE.Vector3();
+ bone.getWorldPosition(bp);child.getWorldPosition(cp);
+ var cur=cp.sub(bp);if(cur.lengthSq()<1e-8)return;cur.normalize();
+ var des=targetW.clone().sub(bp);if(des.lengthSq()<1e-8)return;des.normalize();
+ var q=new THREE.Quaternion().setFromUnitVectors(cur,des);
+ var wq=new THREE.Quaternion();bone.getWorldQuaternion(wq);q.multiply(wq);
+ var pq=new THREE.Quaternion();bone.parent.getWorldQuaternion(pq);pq.inverse();
+ bone.quaternion.copy(pq.multiply(q));
+}
+function poseArm(f,side,hand,elbow){
+ var B=f.bones||{},up=B['UpperArm_'+side],lo=B['LowerArm_'+side],ha=B['Hand_'+side];
+ if(!up||!lo||!ha)return;
+ var xf=f.m.female?.9:1,yf=f.m.female?.93:1;
+ var hw=f.glb.localToWorld(new THREE.Vector3(hand[0]*xf,hand[1]*yf,hand[2]));
+ var ew=f.glb.localToWorld(new THREE.Vector3(elbow[0]*xf,elbow[1]*yf,elbow[2]));
+ aimBone(up,lo,ew);f.root.updateMatrixWorld(true);aimBone(lo,ha,hw);
+}
+function lerp3(a,b,k){return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}
 function animate(){
  requestAnimationFrame(animate);
  if(!started||paused||!scene)return;
@@ -784,7 +824,7 @@ function animate(){
   var kick=f.atkType==='kick'?atkV:0;
   var bob=f.dead?0:Math.abs(Math.sin(t*6+f.x))*.05;
   if(f.hitT>0)f.hitT--;f.root.position.set(f.x+(f.hitT?Math.sin(t*90)*.045*f.hitT/10:0),f.y+bob,f.z||0);
-  var foe=f===fighters[0]?fighters[1]:fighters[0];f.root.rotation.y=Math.atan2(foe.x-f.x,(foe.z||0)-(f.z||0))-punch*.85+kick*.45;
+  var foe=f===fighters[0]?fighters[1]:fighters[0];f.root.rotation.y=Math.atan2(foe.x-f.x,(foe.z||0)-(f.z||0))-punch*.38+kick*.3;
   var lunge=Math.max(0,punch)*.16+Math.max(0,kick)*.1,ldx=foe.x-f.x,ldz=(foe.z||0)-(f.z||0),ldl=Math.hypot(ldx,ldz)||1;
   f.root.position.x+=ldx/ldl*lunge;f.root.position.z+=ldz/ldl*lunge;
   f.root.position.y+=Math.min(0,atkV)*.09+Math.max(0,kick)*.07; /* crouch into the windup, rise through the kick */
@@ -801,20 +841,39 @@ function animate(){
      f.actions[want].reset().fadeIn(.18).play();f.curAnim=want}
    if(f.mixer)f.mixer.update(1/60);
    var B=f.bones||{};
-   if(B.UpperArm_R){B.UpperArm_R.rotation.x=-.7-punch*.9+(f.block?-.6:0);B.UpperArm_R.rotation.z=-.25-punch*1.85}
-   if(B.UpperArm_L){B.UpperArm_L.rotation.x=-.7-punch*.35+(f.block?-.8:0);B.UpperArm_L.rotation.z=.25+punch*.5}
-   if(B.LowerArm_R)B.LowerArm_R.rotation.x=-1.35+punch*.55;
-   if(B.LowerArm_L)B.LowerArm_L.rotation.x=-1.1-punch*.4-(f.block?.5:0);
+   /* guard: fists up by the cheeks, elbows tucked; tiny bounce like a boxer */
+   var bobG=f.dead?0:Math.sin(t*7+f.x*2)*.012;
+   var gLh=[.19,1.60+bobG,.28],gLe=[.34,1.38,.18];
+   var gRh=[-.19,1.57-bobG,.25],gRe=[-.35,1.37,.17];
+   if(f.block){gLh=[.15,1.63,.21];gRh=[-.15,1.63,.21];gLe=[.32,1.37,.18];gRe=[-.32,1.37,.18]}
+   if(f.stun>0&&!f.dead){gLh[1]-=.09;gRh[1]-=.09} /* guard drops when stunned */
+   var rHand=gRh,rElbow=gRe;
+   if(punch!==0){ /* only the right arm punches; left stays in guard */
+    var k=Math.max(-.45,Math.min(1.12,punch));
+    var hook=f.atkType==='special'||f.hookPunch;
+    var extH=hook?[0,1.61,.50]:[-.08,1.60,.58];      /* hook across / straight out */
+    var extE=hook?[-.40,1.50,.22]:[-.14,1.50,.28];   /* elbow out for hook, in line for straight */
+    rHand=lerp3(gRh,extH,k);rElbow=lerp3(gRe,extE,k);
+    if(hook){var arc=Math.sin(Math.PI*Math.max(0,Math.min(1,k)));rHand[0]-=arc*.17;rHand[1]+=arc*.03}
+   }
+   if(f.dead||f.fly||f.downT>0){ /* knocked down: arms go limp, no guard */
+    gLh=[.46,1.02,.04];gLe=[.41,1.24,0];rHand=[-.46,1.02,.04];rElbow=[-.41,1.24,0];
+   }else if(f.climb){ /* climbing back in: both hands up on the ropes */
+    gLh=[.24,1.86,.30];gLe=[.38,1.56,.16];rHand=[-.24,1.86,.30];rElbow=[-.38,1.56,.16];
+   }
+   if(B.Chest){B.Chest.rotation.x=punch*.18-kick*.26;B.Chest.rotation.y=-punch*.5+kick*.45;B.Chest.rotation.z=punch*.08-kick*.18}
+   f.root.updateMatrixWorld(true);
+   poseArm(f,'L',gLh,gLe);f.root.updateMatrixWorld(true);poseArm(f,'R',rHand,rElbow);
    if(B.UpperLeg_R){B.UpperLeg_R.rotation.x=-kick*2.0;B.UpperLeg_R.rotation.z=kick*.35}
    if(B.LowerLeg_R)B.LowerLeg_R.rotation.x=kick*(1-kick)*2.2;
-   if(B.Chest){B.Chest.rotation.x=punch*.22-kick*.26;B.Chest.rotation.y=-punch*1.05+kick*.55;B.Chest.rotation.z=punch*.12-kick*.18}
   }else{
   /* fighting stance + limb animation */
-  f.armR.rotation.x=-.55-punch*.75+(f.block?-.45:0);
-  f.armL.rotation.x=-.55-punch*.4+(f.block?-.65:Math.sin(t*6)*.15);
-  f.armR.rotation.z=-.3-punch*2.0;f.armL.rotation.z=.3+punch*.55;
-  f.armR.userData.elbow.rotation.x=-1.55+punch*1.5+(f.block?-.4:0);
-  f.armL.userData.elbow.rotation.x=-1.55+(f.block?-.5:Math.sin(t*6+1)*.12);
+  /* boxer guard: both fists up by the face; only the right arm punches */
+  f.armL.rotation.x=-.95+(f.block?-.25:Math.sin(t*7)*.05);f.armL.rotation.z=.18;
+  f.armL.userData.elbow.rotation.x=-2.05-(f.block?.25:0);
+  f.armR.rotation.x=-.95-punch*.55+(f.block?-.25:0);
+  f.armR.rotation.z=-.18-punch*(f.hookPunch?.9:.1);
+  f.armR.userData.elbow.rotation.x=-2.05+punch*1.95-(f.block?.25:0);
   f.legR.rotation.x=kick*-1.9+Math.sin(f.walk)*.35;
   f.legL.rotation.x=-Math.sin(f.walk)*.35;
   f.legR.userData.knee.rotation.x=kick*(1-kick)*2.4+Math.max(0,-Math.sin(f.walk))*.5;
