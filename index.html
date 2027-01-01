@@ -43,13 +43,17 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #pause,#winText{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:9}
 #pause{background:#000c}#winText{pointer-events:none}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8;transition:opacity .45s}
+#faceWrap{position:relative;width:min(300px,62vw);display:none;transform:rotate(-6deg)}
+#loserFace{width:100%;display:block;border:6px solid #facc15;border-radius:18px;transform:scale(1.22,.74);filter:saturate(1.5) contrast(1.15);box-shadow:0 18px 50px #000}
+.bruise{position:absolute;border-radius:50%;pointer-events:none}
+#winSub{font-size:clamp(24px,5vw,44px);color:#fff;text-shadow:0 4px 0 #991b1b,0 10px 30px #000;text-align:center}
 #winName{font-size:clamp(38px,9vw,72px);color:#facc15;text-shadow:0 5px 0 #991b1b,0 12px 36px #000;text-align:center}
 #loading{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 15%,#450a0a,#000 70%);text-align:center;padding:20px}
 #loadBarWrap{width:min(520px,86vw);height:26px;background:#1c0a0a;border:3px solid #b45309;border-radius:999px;overflow:hidden}
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798833000';
+</style></head><body><script>var GAME_VERSION='1798834000';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -86,7 +90,7 @@ document.body.appendChild(d);});}}catch(e){}</script>
 </div>
 <div class="hud" id="hud"><div class="bar"><b id="n1"></b><span class="ko" id="ko1" title="נוקאוטים"></span><div class="shwrap"><div class="sh" id="sh1"></div></div><div class="hpwrap"><div class="hp" id="hp1"></div></div></div><div class="bar"><b id="n2"></b><span class="ko" id="ko2" title="נוקאוטים"></span><div class="shwrap"><div class="sh" id="sh2"></div></div><div class="hpwrap"><div class="hp" id="hp2"></div></div></div></div>
 <div id="flash"></div>
-<div id="winText"><div id="winName"></div></div>
+<div id="winText"><div id="winName"></div><div id="faceWrap"><img id="loserFace" alt=""><div class="bruise" style="left:16%;top:26%;width:26%;height:22%;background:radial-gradient(circle,#7e22cecc,#dc262699 55%,transparent 72%)"></div><div class="bruise" style="right:12%;top:20%;width:22%;height:19%;background:radial-gradient(circle,#581c87cc,#7e22ce88 55%,transparent 72%)"></div><div class="bruise" style="left:38%;top:52%;width:24%;height:20%;background:radial-gradient(circle,#dc2626cc,#991b1b88 55%,transparent 72%)"></div><div class="bruise" style="left:8%;bottom:8%;width:30%;height:24%;background:radial-gradient(circle,#a21cafbb,#dc262677 55%,transparent 72%)"></div><div class="bruise" style="right:6%;bottom:16%;width:26%;height:21%;background:radial-gradient(circle,#7e22cebb,#581c8788 55%,transparent 72%)"></div><div style="position:absolute;left:22%;top:30%;font-size:44px;color:#1e1b4b;font-weight:900;transform:rotate(-12deg)">✕</div><div style="position:absolute;right:20%;top:26%;font-size:40px;color:#1e1b4b;font-weight:900;transform:rotate(14deg)">✕</div><div style="position:absolute;left:34%;top:6%;width:34%;height:9%;background:#fde68a;border:2px solid #b45309;border-radius:6px;transform:rotate(-18deg)"></div><div style="position:absolute;left:-8%;top:-14%;font-size:40px;color:#facc15;text-shadow:0 3px 8px #000">★</div><div style="position:absolute;right:-6%;top:-10%;font-size:32px;color:#facc15;text-shadow:0 3px 8px #000">★</div></div><div id="winSub"></div></div>
 <div id="pause"><h2 style="color:#facc15;font-size:40px;margin:0">השהייה</h2><button id="resumeBtn">המשך קרב</button><button id="lobbyBtn">חזרה ללובי</button></div>
 <div class="ctl" id="ctl">
  <button data-k="left">◀</button><button data-k="fwd">קדימה</button><button data-k="back">אחורה</button><button data-k="right">▶</button><button data-k="jump">קפיצה</button>
@@ -572,11 +576,14 @@ function attack(f,opp,type){
     var scorer=f===fighters[0]?0:1;if(f._kaplanWin)ko[scorer]=2;ko[scorer]++;updateHud();
     var mid=matchId;
     if(ko[scorer]>=3){
-     document.getElementById('winName').textContent=f._kahanaWin?'כהנא צדק':f.m.name+' ניצח סופית!';
-     document.getElementById('winText').style.display='flex';sfx('win');
-     koTimer=setTimeout(function(){if(mid===matchId)backToLobby()},3000);
+     document.getElementById('winName').textContent='!FACEBREAKER';
+     document.getElementById('winSub').textContent=f._kahanaWin?'כהנא צדק':f.m.name+' ניצח סופית!';
+     document.getElementById('loserFace').src=opp.m.photo;
+     document.getElementById('faceWrap').style.display='block';
+     document.getElementById('winText').style.display='flex';sfx('win');sfx('crash');
+     koTimer=setTimeout(function(){if(mid===matchId)backToLobby()},4200);
     }else{
-     document.getElementById('winName').textContent='נוקאוט! '+f.m.name+' '+ko[scorer]+'/3';
+     document.getElementById('winName').textContent='נוקאוט! '+f.m.name+' '+ko[scorer]+'/3';document.getElementById('winSub').textContent='';document.getElementById('faceWrap').style.display='none';
      document.getElementById('winText').style.display='flex';sfx('crash');
      koTimer=setTimeout(function(){
       if(mid!==matchId||!started)return;
@@ -596,7 +603,7 @@ function backToLobby(){
  matchId++;if(koTimer){clearTimeout(koTimer);koTimer=null}
  if(document.exitPointerLock)document.exitPointerLock();
  started=false;over=false;paused=false;
- document.getElementById('winText').style.display='none';
+ document.getElementById('winText').style.display='none';document.getElementById('faceWrap').style.display='none';
  document.getElementById('pause').style.display='none';
  document.getElementById('hud').style.display='none';
  document.getElementById('ctl').style.display='none';
