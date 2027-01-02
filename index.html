@@ -77,7 +77,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #btnSpecial.cooling svg,#btnSpecial.cooling span{opacity:.35}
 @media (max-height:500px){#joyBase{width:108px;height:108px;bottom:20px}#btnPunch{width:80px;height:80px;bottom:70px}#btnKick{width:70px;height:70px;right:118px;bottom:26px}#btnSpecial{width:72px;height:72px;bottom:164px}#btnJump{width:58px;height:58px;right:128px;bottom:118px}#btnBlock{width:58px;height:58px;right:202px;bottom:70px}}
 #pause,#winText{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:9}
-#pause{background:#000c}#winText{pointer-events:none}
+#pause{background:#000c;z-index:50}#pauseBtn{position:fixed;top:82px;left:50%;transform:translateX(-50%);z-index:7;width:52px;height:52px;border-radius:50%;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.7);color:#fff;font-size:22px;padding:0;touch-action:manipulation}#pauseBtn:active{transform:translateX(-50%) scale(.92)}@media (max-height:500px){#pauseBtn{top:74px;width:46px;height:46px}}#winText{pointer-events:none}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8;transition:opacity .45s}
 #faceWrap{position:relative;width:min(340px,74vw,56vh);display:none;transform:rotate(-5deg)}
 #faceWrap.slam{animation:fbWobble .7s ease-out}
@@ -94,13 +94,13 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798883999';
+</style></head><body><script>var GAME_VERSION='1798885574';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
 var d=document.createElement('div');
-d.style.cssText='position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#000a';
-d.innerHTML='<div style="background:#1c0a0a;border:3px solid #facc15;border-radius:20px;padding:30px;text-align:center;color:#fff;font-family:Arial"><h1 style="color:#facc15;margin:0 0 14px">עדכון מושלם</h1><button style="font-size:20px;padding:12px 36px;border-radius:999px;border:0;background:#f59e0b;font-weight:900;cursor:pointer">יאללה</button></div>';
+d.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;pointer-events:auto;touch-action:manipulation;align-items:center;justify-content:center;background:#000a';
+d.innerHTML='<div style="background:#1c0a0a;border:3px solid #facc15;border-radius:20px;padding:30px;text-align:center;color:#fff;font-family:Arial"><h1 style="color:#facc15;margin:0 0 14px">עדכון מושלם</h1><button style="font-size:20px;padding:12px 36px;border-radius:999px;border:0;background:#f59e0b;font-weight:900;cursor:pointer;touch-action:manipulation;min-width:140px;min-height:52px">יאללה</button></div>';
 d.querySelector('button').onclick=function(){d.remove()};
 document.body.appendChild(d);});}}catch(e){}</script>
 <div id="loading"><h1 class="title">קרב השרים</h1><div id="loadCount">נטענו 0 מתוך 43 קבצים</div><div id="loadBarWrap"><div id="loadBar"></div></div><div id="loadMsg">טוען את כל הקבצים...</div><button id="loadSkip" style="display:none;margin-top:18px;font-size:20px;padding:12px 40px;border-radius:999px;border:0;background:#f59e0b;font-weight:900;cursor:pointer">דלג</button></div>
@@ -130,7 +130,7 @@ document.body.appendChild(d);});}}catch(e){}</script>
  <div style="color:#d6d3d1;font-size:14px;text-align:center">שחקן 1: A/D שמאל-ימין · W/S קדימה-אחורה · רווח קפיצה · F אגרוף · G בעיטה · R מכה מיוחדת · E/Shift חסימה<br>שחקן 2: חצים לכל הכיוונים · , אגרוף · . בעיטה · N מכה מיוחדת · / קפיצה · M חסימה · עכבר = מבט · ESC = השהייה</div>
 </div>
 <div class="hud" id="hud"><div class="bar"><b id="n1"></b><span class="ko" id="ko1" title="נוקאוטים"></span><div class="shwrap"><div class="sh" id="sh1"></div></div><div class="hpwrap"><div class="hp" id="hp1"></div></div></div><div class="bar"><b id="n2"></b><span class="ko" id="ko2" title="נוקאוטים"></span><div class="shwrap"><div class="sh" id="sh2"></div></div><div class="hpwrap"><div class="hp" id="hp2"></div></div></div></div>
-<div id="flash"></div>
+<button id="pauseBtn" aria-label="הפסקה">❚❚</button><div id="flash"></div>
 <div id="winText"><div id="winName"></div><div id="faceWrap"><canvas id="loserCanvas" width="640" height="640"></canvas><div id="loserStamp">LOSER</div></div><div id="winSub"></div></div>
 <div id="singBubble" style="display:none;position:fixed;top:16%;left:50%;transform:translateX(-50%) rotate(-2deg);z-index:40;background:#fff;color:#be185d;font-weight:900;font-size:clamp(16px,4.5vmin,38px);padding:min(12px,2.5vmin) min(22px,5vmin);max-width:92vw;box-sizing:border-box;text-align:center;border-radius:999px;border:4px solid #ec4899;box-shadow:0 10px 30px #000a;pointer-events:none;direction:rtl">♪ לה לה לה לא יקרה לה לה לה אף פעם ♪</div>
 <div id="harediBubble" style="display:none;position:fixed;top:16%;left:50%;transform:translateX(-50%) rotate(-2deg);z-index:40;background:#111;color:#fff;font-weight:900;font-size:clamp(18px,5.5vmin,44px);padding:min(12px,2.5vmin) min(24px,5vmin);max-width:88vw;box-sizing:border-box;text-align:center;white-space:nowrap;border-radius:16px;border:4px solid #fff;box-shadow:0 10px 30px #000a;pointer-events:none;direction:rtl">נמות ולא נתגייס</div>
@@ -1360,7 +1360,7 @@ function backToLobby(){
  started=false;over=false;paused=false;
  document.getElementById('winText').style.display='none';document.getElementById('faceWrap').style.display='none';
  document.getElementById('pause').style.display='none';
- document.getElementById('hud').style.display='none';
+ document.getElementById('hud').style.display='none';document.getElementById('pauseBtn').style.display='none';
  document.getElementById('ctl').style.display='none';
  if(renderer)renderer.domElement.style.display='none';
  document.getElementById('lobby').style.display='flex';
@@ -1372,9 +1372,11 @@ function keyName(e){var c=e.code||'';
  return e.key.toLowerCase()}
 addEventListener('keydown',function(e){
  keys[keyName(e)]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright','/'].includes(e.key.toLowerCase()))e.preventDefault();
- if(e.key==='Escape'&&started&&!over){paused=!paused;document.getElementById('pause').style.display=paused?'flex':'none'}
+ if(e.key==='Escape')togglePause()
 });
 addEventListener('keyup',function(e){keys[keyName(e)]=false});
+function togglePause(){if(!started||over)return;paused=!paused;document.getElementById('pause').style.display=paused?'flex':'none';if(paused&&document.exitPointerLock)document.exitPointerLock()}
+document.getElementById('pauseBtn').onclick=togglePause;
 document.getElementById('resumeBtn').onclick=function(){paused=false;document.getElementById('pause').style.display='none'};
 document.getElementById('lobbyBtn').onclick=backToLobby;
 /* touch controls only on phone/tablet: coarse pointer (finger), not a desktop mouse */
@@ -1424,7 +1426,7 @@ addEventListener('wheel',function(e){if(!started)return;e.preventDefault();camDi
 document.getElementById('startBtn').onclick=function(){
  kaplanActive=kaplanCoupon;kaplanCoupon=false;prosActive=prosCoupon;prosCoupon=false;
  document.getElementById('lobby').style.display='none';
- document.getElementById('hud').style.display='flex';
+ document.getElementById('hud').style.display='flex';document.getElementById('pauseBtn').style.display='flex';
  document.getElementById('ctl').style.display=IS_TOUCH?'block':'none';
  if(!renderer){
   renderer=new THREE.WebGLRenderer({antialias:true});
