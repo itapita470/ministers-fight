@@ -57,8 +57,8 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 /* Fortnite-mobile style touch controls: phone/tablet (coarse pointer) only, never on desktop */
 .ctl{position:fixed;inset:0;display:none;z-index:6;direction:ltr;pointer-events:none}
 @media (pointer:fine){.ctl{display:none!important}}
-#joyBase{position:absolute;left:26px;bottom:34px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.45);pointer-events:auto;touch-action:none}
-#joyKnob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.65);transform:translate(-50%,-50%)}
+#joyBase{position:absolute;left:26px;bottom:34px;width:132px;height:132px;border-radius:50%;background:rgba(0,0,0,.42);border:3px solid rgba(255,255,255,.9);box-shadow:0 4px 18px rgba(0,0,0,.55),inset 0 0 0 2px rgba(0,0,0,.35);pointer-events:auto;touch-action:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.82);border:3px solid #fff;box-shadow:0 3px 12px rgba(0,0,0,.6);transform:translate(-50%,-50%)}
 .tbtn{position:absolute;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.55);color:#fff;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;font-family:inherit;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .tbtn svg{width:46%;height:46%;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .tbtn span{font-size:12px;font-weight:900;text-shadow:0 1px 3px #000;line-height:1}
@@ -120,7 +120,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #settingsClose{background:linear-gradient(#fde68a,#f59e0b);color:#431407;font-size:21px;padding:12px 42px;border-radius:999px;min-height:52px}
 @media (max-width:600px){#settingsCard{padding:12px}.setRow label{min-width:118px;font-size:17px}.key{height:46px}.qBtn{padding:9px 12px;font-size:16px}}
 #musicBtn{position:fixed;top:12px;left:12px;z-index:500;width:52px;height:52px;border-radius:50%;border:2px solid #facc15;background:#000b;color:#facc15;font-size:24px;font-weight:900;cursor:pointer;touch-action:manipulation}
-</style></head><body><script>var GAME_VERSION='1798933200';
+</style></head><body><script>var GAME_VERSION='1798936800';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -320,7 +320,7 @@ function saveSettings(){try{localStorage.setItem('mf_settings',JSON.stringify({f
 function effectiveQuality(){return qualityMode==='auto'?['low','medium','high'][autoLevel]:qualityMode}
 function applyQuality(){
  var q=effectiveQuality(),dpr=window.devicePixelRatio||1;
- var pr=q==='low'?Math.min(dpr,1)*.65:(q==='medium'?Math.min(dpr,1.25):Math.min(dpr,2));
+ var pr=q==='low'?Math.max(1,Math.min(dpr,1.15)):(q==='medium'?Math.max(1.25,Math.min(dpr,1.5)):Math.min(dpr,2)); /* floor 1.0: auto/low must not blur */
  if(typeof renderer!=='undefined'&&renderer){
   renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight);
   var shadows=q!=='low';
@@ -381,9 +381,9 @@ function applyQuality(){
  function fpsLoop(now){requestAnimationFrame(fpsLoop);frames++;
   if(now-last>=500){var fps=Math.round(frames*1000/(now-last));frames=0;last=now;
    if(showFps)document.getElementById('fpsBox').textContent='FPS: '+fps;
-   if(qualityMode==='auto'&&typeof started!=='undefined'&&started&&now-lastAdjust>2500){
-    if(fps<28&&autoLevel>0){autoLevel--;lastAdjust=now;applyQuality()}
-    else if(fps>52&&autoLevel<2){autoLevel++;lastAdjust=now;applyQuality()}}}}
+   if(qualityMode==='auto'&&typeof started!=='undefined'&&started&&now-lastAdjust>5000){
+    if(fps<22&&autoLevel>0){autoLevel--;lastAdjust=now;applyQuality()}
+    else if(fps>50&&autoLevel<2){autoLevel++;lastAdjust=now;applyQuality()}}}}
  requestAnimationFrame(fpsLoop);
 })();
 
