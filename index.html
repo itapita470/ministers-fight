@@ -94,7 +94,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798883713';
+</style></head><body><script>var GAME_VERSION='1798883886';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -354,15 +354,15 @@ function buildPlenary(){
  });
  woodTex.wrapS=woodTex.wrapT=THREE.RepeatWrapping;
  var stoneTex=canvasTex(512,256,function(g,w,h){
-  g.fillStyle='#d9c9a3';g.fillRect(0,0,w,h);
+  g.fillStyle='#0a0a0c';g.fillRect(0,0,w,h);
   var bh=42,bw=104;
   for(var r=0;r<h/bh;r++)for(var c=-1;c<w/bw+1;c++){
    var x=c*bw+(r%2?bw/2:0),y=r*bh;
-   g.fillStyle='rgb('+(205+Math.random()*26|0)+','+(188+Math.random()*22|0)+','+(150+Math.random()*20|0)+')';
+   g.fillStyle='rgb('+(16+Math.random()*14|0)+','+(16+Math.random()*14|0)+','+(19+Math.random()*15|0)+')';
    g.fillRect(x+2,y+2,bw-4,bh-4);
-   g.strokeStyle='rgba(120,100,70,.5)';g.lineWidth=2;g.strokeRect(x+2,y+2,bw-4,bh-4);
+   g.strokeStyle='rgba(70,70,80,.55)';g.lineWidth=2;g.strokeRect(x+2,y+2,bw-4,bh-4);
   }
-  g.strokeStyle='rgba(110,92,64,.35)';g.lineWidth=3;
+  g.strokeStyle='rgba(60,60,70,.35)';g.lineWidth=3;
   for(var i=0;i<9;i++){g.beginPath();var x0=Math.random()*w;
    g.moveTo(x0,0);g.lineTo(x0+Math.random()*70-35,h);g.stroke()}
  });
@@ -446,7 +446,7 @@ function buildPlenary(){
 }
 function buildArena(type){
  arenaType=type;
- scene.background=new THREE.Color([0xd8c9a8,0x050505,0x2a0a02][type]);
+ scene.background=new THREE.Color([0x050505,0x050505,0x2a0a02][type]);
  scene.fog=new THREE.Fog(scene.background,type===0?26:18,type===0?64:46);
  scene.add(new THREE.AmbientLight(0xffffff,.78));
  scene.add(new THREE.HemisphereLight(0xfff6e0,0x8a6a4a,.55)); /* warm hall fill from above/below */
