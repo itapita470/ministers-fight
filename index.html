@@ -89,7 +89,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 @media (max-height:500px){#winText{gap:6px}#faceWrap{width:min(300px,58vh)}#winName{font-size:clamp(24px,7vmin,44px)}#winSub{font-size:clamp(16px,4.5vmin,30px)}}
 #winSub{font-size:clamp(20px,5vmin,44px);max-width:92vw;color:#fff;text-shadow:0 4px 0 #991b1b,0 10px 30px #000;text-align:center}
 #winName{font-size:clamp(30px,8.5vmin,72px);max-width:96vw;color:#facc15;text-shadow:0 5px 0 #991b1b,0 12px 36px #000;text-align:center}
-#loading{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 15%,#450a0a,#000 70%);text-align:center;padding:20px}
+#loading{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#000;text-align:center;padding:20px;overflow:hidden;transition:opacity .9s ease}#loading.fadeOut{opacity:0;pointer-events:none}#loadVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}#loading::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:1}#loading>*:not(#loadVideo){position:relative;z-index:2;text-shadow:0 2px 12px #000}
 #loadBarWrap{width:min(520px,86vw);height:26px;background:#1c0a0a;border:3px solid #b45309;border-radius:999px;overflow:hidden}
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
@@ -120,7 +120,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #settingsClose{background:linear-gradient(#fde68a,#f59e0b);color:#431407;font-size:21px;padding:12px 42px;border-radius:999px;min-height:52px}
 @media (max-width:600px){#settingsCard{padding:12px}.setRow label{min-width:118px;font-size:17px}.key{height:46px}.qBtn{padding:9px 12px;font-size:16px}}
 #musicBtn{position:fixed;top:12px;left:12px;z-index:500;width:52px;height:52px;border-radius:50%;border:2px solid #facc15;background:#000b;color:#facc15;font-size:24px;font-weight:900;cursor:pointer;touch-action:manipulation}
-</style></head><body><script>var GAME_VERSION='1798908000';
+</style></head><body><script>var GAME_VERSION='1798911600';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -129,7 +129,7 @@ d.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;pointer-events
 d.innerHTML='<div style="background:#1c0a0a;border:3px solid #facc15;border-radius:20px;padding:30px;text-align:center;color:#fff;font-family:Arial"><h1 style="color:#facc15;margin:0 0 14px">עדכון מושלם</h1><button style="font-size:20px;padding:12px 36px;border-radius:999px;border:0;background:#f59e0b;font-weight:900;cursor:pointer;touch-action:manipulation;min-width:140px;min-height:52px">יאללה</button></div>';
 d.querySelector('button').onclick=function(){d.remove()};
 document.body.appendChild(d);});}}catch(e){}</script>
-<div id="loading"><h1 class="title">קרב השרים</h1><div id="loadCount">נטענו 0 מתוך 43 קבצים</div><div id="loadBarWrap"><div id="loadBar"></div></div><div id="loadMsg">טוען את כל הקבצים...</div><button id="loadSkip" style="display:inline-block;margin-top:18px;font-size:20px;padding:12px 40px;min-width:140px;min-height:52px;border-radius:999px;border:0;background:#f59e0b;font-weight:900;cursor:pointer;touch-action:manipulation">דלג</button></div>
+<div id="loading"><video id="loadVideo" autoplay muted loop playsinline preload="auto"></video><h1 class="title">קרב השרים</h1><div id="loadCount">נטענו 0 מתוך 44 קבצים</div><div id="loadBarWrap"><div id="loadBar"></div></div><div id="loadMsg">טוען את כל הקבצים...</div><button id="loadSkip" style="display:inline-block;margin-top:18px;font-size:20px;padding:12px 40px;min-width:140px;min-height:52px;border-radius:999px;border:0;background:#f59e0b;font-weight:900;cursor:pointer;touch-action:manipulation">דלג</button></div><script src="loading.js?v=70"></script>
 <button id="musicBtn" aria-label="מוזיקה">♪</button>
 <button id="settingsBtn" aria-label="הגדרות">⚙</button><div id="fpsBox">FPS: --</div>
 <div id="settings"><div id="settingsCard">
@@ -215,8 +215,8 @@ document.getElementById('couponBtn').onclick=function(){
 };
 
 /* ---- loading screen: enter the splash only when EVERY file is fully loaded ---- */
-var LOAD_TOTAL=43,loadCount=0,loadSeen={},loadStart=Date.now(),loadHidden=false;
-function hideLoading(){if(loadHidden)return;loadHidden=true;var l=document.getElementById('loading');if(l)l.style.display='none'}
+var LOAD_TOTAL=44,loadCount=0,loadSeen={},loadStart=Date.now(),loadHidden=false;
+function hideLoading(){if(loadHidden)return;loadHidden=true;var l=document.getElementById('loading');if(!l)return;l.classList.add('fadeOut');setTimeout(function(){l.style.display='none';var v=document.getElementById('loadVideo');if(v){try{v.pause()}catch(e){}}},950)}
 function loadUpdate(){
  var c=document.getElementById('loadCount'),b=document.getElementById('loadBar');
  if(c)c.textContent='נטענו '+loadCount+' מתוך '+LOAD_TOTAL+' קבצים';
@@ -233,6 +233,7 @@ if(window.THREE&&THREE.GLTFLoader)loadMark('script-gltf');
 if(window.THREE&&THREE.SkeletonUtils)loadMark('script-skeleton');
 MINISTERS.forEach(function(m,i){loadImg(m.photo,'photo-'+i,0)});
 loadMark('splash-bg');
+(function(){var v=document.getElementById('loadVideo');if(!v){loadMark('load-video');return}var done=function(){loadMark('load-video')};if(v.readyState>=2)done();else{v.addEventListener('loadeddata',done);v.addEventListener('canplay',done);v.addEventListener('error',done)}try{var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}})();
 if(window.GLB_BENNETTHEAD_B64)loadMark('heads-js'); /* embedded base64 background */
 setTimeout(function(){if(loadCount<LOAD_TOTAL){var m=document.getElementById('loadMsg');
  if(m)m.textContent='זה לוקח הרבה זמן... עדיין טוען, בדוק את החיבור לאינטרנט'}},15000);
