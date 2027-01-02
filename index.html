@@ -120,7 +120,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #settingsClose{background:linear-gradient(#fde68a,#f59e0b);color:#431407;font-size:21px;padding:12px 42px;border-radius:999px;min-height:52px}
 @media (max-width:600px){#settingsCard{padding:12px}.setRow label{min-width:118px;font-size:17px}.key{height:46px}.qBtn{padding:9px 12px;font-size:16px}}
 #musicBtn{position:fixed;top:12px;left:12px;z-index:500;width:52px;height:52px;border-radius:50%;border:2px solid #facc15;background:#000b;color:#facc15;font-size:24px;font-weight:900;cursor:pointer;touch-action:manipulation}
-</style></head><body><script>var GAME_VERSION='1798929600';
+</style></head><body><script>var GAME_VERSION='1798933200';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -1678,8 +1678,24 @@ function poseArm(f,side,hand,elbow){
  aimBone(up,lo,ew);f.root.updateMatrixWorld(true);aimBone(lo,ha,hw);
 }
 function lerp3(a,b,k){return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}
-function animate(){
+/* Fixed timestep: game logic always advances in 1/60s steps based on elapsed
+   time, so 90/120Hz phones don't run the game in fast-forward and refresh-rate
+   switches don't change game speed. Backlog after a hitch is dropped, never
+   replayed as a burst. */
+var __lastT=0,__acc=0,__STEP=1000/60;
+function animate(now){
  requestAnimationFrame(animate);
+ if(!started||paused||typeof scene==='undefined'||!scene){__lastT=now||performance.now();__acc=0;return}
+ if(!now)now=performance.now();
+ if(!__lastT)__lastT=now;
+ var dt=now-__lastT;__lastT=now;
+ if(dt<0)dt=0;if(dt>250)dt=250;
+ __acc+=dt;
+ var n=0;
+ while(__acc>=__STEP&&n<4){stepGame();__acc-=__STEP;n++;if(!started||paused)break}
+ if(n>=4&&__acc>=__STEP)__acc=0;
+}
+function stepGame(){
  if(!started||paused||!scene)return;
  t+=.03;
  crowd.forEach(function(c){
