@@ -120,7 +120,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #settingsClose{background:linear-gradient(#fde68a,#f59e0b);color:#431407;font-size:21px;padding:12px 42px;border-radius:999px;min-height:52px}
 @media (max-width:600px){#settingsCard{padding:12px}.setRow label{min-width:118px;font-size:17px}.key{height:46px}.qBtn{padding:9px 12px;font-size:16px}}
 #musicBtn{position:fixed;top:12px;left:12px;z-index:500;width:52px;height:52px;border-radius:50%;border:2px solid #facc15;background:#000b;color:#facc15;font-size:24px;font-weight:900;cursor:pointer;touch-action:manipulation}
-</style></head><body><script>var GAME_VERSION='1798940400';
+</style></head><body><script>var GAME_VERSION='1798944000';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -292,14 +292,14 @@ function sfx(name){try{switch(name){
 function pop(){sfx('button')}
 
 /* ---- Hava Nagila background music: full recording from Itai's video (in heads.js), loop, original speed/pitch ---- */
-var musicOn=true,musicAudio=null,musicVol=.55;
+var musicOn=true,musicAudio=null,musicVol=.55,musicResume=false;
 try{musicOn=localStorage.getItem('mf_music_off')!=='1';var _mv=parseFloat(localStorage.getItem('mf_music_vol'));if(!isNaN(_mv))musicVol=Math.max(0,Math.min(1,_mv))}catch(e){}
-function startMusic(){if(!musicOn)return;
+function startMusic(){if(!musicOn||document.hidden)return;
  if(!musicAudio){if(typeof HAVA_B64==='undefined')return;
   musicAudio=new Audio('data:audio/ogg;base64,'+HAVA_B64);
   musicAudio.loop=true;musicAudio.volume=musicVol;musicAudio.playbackRate=1}
  var p=musicAudio.play();if(p&&p.catch)p.catch(function(){})}
-function stopMusic(){if(musicAudio)musicAudio.pause()}
+function stopMusic(){musicResume=false;if(musicAudio)musicAudio.pause()} function pauseMusicBg(){if(musicAudio&&!musicAudio.paused){musicResume=true;musicAudio.pause()}} function resumeMusicBg(){if(musicResume&&musicOn&&!document.hidden){musicResume=false;startMusic()}} document.addEventListener('visibilitychange',function(){if(document.hidden)pauseMusicBg();else resumeMusicBg()}); addEventListener('pagehide',pauseMusicBg); addEventListener('pageshow',resumeMusicBg); addEventListener('blur',pauseMusicBg); addEventListener('focus',resumeMusicBg);
 function refreshMusicBtn(){var b=document.getElementById('musicBtn');if(b){b.textContent=musicOn?'♪':'✕';b.style.opacity=musicOn?'1':'.55'}}
 document.getElementById('musicBtn').onclick=function(e){e.stopPropagation();musicOn=!musicOn;
  try{localStorage.setItem('mf_music_off',musicOn?'0':'1')}catch(err){}
