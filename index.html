@@ -94,7 +94,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798878300';
+</style></head><body><script>var GAME_VERSION='1798883593';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -152,7 +152,7 @@ var MINISTERS=[
 {name:'טלי גוטליב',role:'חברת כנסת',level:5,power:6,speed:7,hp:95,skin:0xf6cfae,hair:0x78350f,suit:0x312e81,tie:0xdb2777,female:1,bw:1.10,bh:.99,bd:1.04,mesh:{head:1,chest:.98,hips:1.03,arms:1,legs:1,shirt:0xfdf2f8},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Tali%20Gottlieb%20(cropped).jpg?width=400'},
 {name:'בצלאל סמוטריץ׳',role:'שר האוצר',level:8,power:8,speed:5,hp:110,skin:0xf2c29b,hair:0x451a03,suit:0x27272a,tie:0x059669,kippa:1,beard:1,bw:1.10,bh:1.02,bd:1.06,mesh:{head:1,chest:.94,hips:.92,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Bezalel%20Smotrich%20(ISH%207920).jpg?width=400'},
 {name:'יאיר לפיד',role:'ראש ממשלה לשעבר',level:9,power:8,speed:7,hp:115,skin:0xf2c29b,hair:0xd1d5db,suit:0x0f172a,tie:0x0ea5e9,bw:1.14,bh:1.08,bd:1.08,mesh:{head:1,chest:.95,hips:.93,arms:1,legs:1,shirt:0x111827},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Yair%20Lapid%20(D1237-011).jpg?width=400'},
-{name:'גדי אייזנקוט',role:'ראש הממשלה',level:10,power:10,speed:6,hp:130,skin:0xe8b48c,hair:0x9ca3af,suit:0x111827,tie:0x1d4ed8,bw:1.52,bh:1.05,bd:1.38,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xe0f2fe},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Gadi%20Eisenkot%201%20%28cropped%29.jpg?width=400'},
+{name:'גדי אייזנקוט',role:'ראש הממשלה',level:10,power:10,speed:6,hp:130,skin:0xe8b48c,hair:0x9ca3af,suit:0x111827,tie:0x1d4ed8,bw:1.68,bh:1.05,bd:1.50,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xe0f2fe},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Gadi%20Eisenkot%201%20%28cropped%29.jpg?width=400'},
 {name:'נפתלי בנט',role:'ראש ממשלה לשעבר',level:9,power:8,speed:7,hp:115,skin:0xf2c29b,hair:0x6b7280,suit:0x1e293b,tie:0x0ea5e9,kippa:1,bw:1.20,bh:1.0,bd:1.16,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Naftali%20Bennett%20official%20portrait%20%28cropped%29.jpg?width=400'},
 {name:'אביגדור ליברמן',role:'שר ביטחון לשעבר',level:8,power:8,speed:5,hp:110,skin:0xf2c29b,hair:0xd1d5db,suit:0x27272a,tie:0x7c3aed,bw:1.30,bh:1.03,bd:1.26,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Avigdor%20Lieberman%202017.jpg?width=400'},
 {name:'יאיר גולן',role:'יו"ר מפלגה',level:7,power:8,speed:7,hp:110,skin:0xe8b48c,hair:0x9ca3af,suit:0x14532d,tie:0x16a34a,bw:1.20,bh:1.05,bd:1.12,mesh:{head:1,chest:1,hips:1,arms:1,legs:1,shirt:0xf0fdf4},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Yair%20Golan%202020%20%281%29.jpg?width=400'},
@@ -1244,24 +1244,15 @@ function attack(f,opp,type){
  if(f.cool>0||f.atk>0||f.dead||over||f.stun>0||f.dizzy>0||f.fly||f.downT>0||f.climb||f.climbWait)return;
  if(type==='special'&&f.specCool>0)return;
  var spec=type==='special';
- var slowK=miniSlow(f)<1?1.9:1;f._slowK=slowK;f.atkDur=Math.round((spec?34:(type==='kick'?27:22))*slowK);f.atk=f.atkDur;f.atkType=type;
+ var slowK=miniSlow(f)<1?1.9:1;f._slowK=slowK;f.atkDur=Math.max(14,Math.round((spec?34:(type==='kick'?27:22))*10/(5+f.m.speed)*slowK));f.atk=f.atkDur;f.atkType=type;
  if(type==='punch')f.hookPunch=!f.hookPunch; /* alternate a clear straight and a clear hook */
  f.cool=Math.round((spec?42:(type==='kick'?42:24))*10/(5+f.m.speed)*slowK); /* faster minister = faster attacks */
  if(spec)f.specCool=600; /* 10s special cooldown */
  sfx(type);
- if(spec&&f.m.name==='ביבי נתניהו'){
-  var mid2=matchId;
-  setTimeout(function(){if(mid2===matchId&&started&&!f.dead&&!opp.dead)summonMinis(f,opp)},380);
-  return;
- }
- if(spec&&f.m.name==='טלי גוטליב'){
-  var mid3=matchId;
-  setTimeout(function(){if(mid3===matchId&&started&&!f.dead&&!opp.dead)singSpecial(f,opp)},250);
-  return;
- }
- if(spec&&f.m.name==='אחמד טיבי'){
-  var mid4=matchId;
-  setTimeout(function(){if(mid4===matchId&&started&&!f.dead&&!opp.dead)summonBombers(f,opp)},380);
+ if(spec&&(f.m.name==='ביבי נתניהו'||f.m.name==='טלי גוטליב'||f.m.name==='אחמד טיבי')){
+  /* summon/sing exactly at the gesture's contact frame (see processPendingHits) */
+  f._hit={kind:f.m.name==='ביבי נתניהו'?'minis':(f.m.name==='טלי גוטליב'?'sing':'bomb'),opp:opp,
+   at:Math.max(1,Math.round(f.atkDur*.55)),t:0,mid:matchId};
   return;
  }
  var lx=opp.x-f.x,lz=(opp.z||0)-(f.z||0),ld=Math.hypot(lx,lz);
@@ -1269,8 +1260,25 @@ function attack(f,opp,type){
     so the strike visibly lands instead of swinging in the air */
  var wantD=spec?1.05:(type==='kick'?1.30:1.02);
  if(ld>wantD&&ld<3.4){var step=Math.min(ld-wantD,1.25);f.stepT=9;f.stepVx=lx/ld*step/9;f.stepVz=lz/ld*step/9}
- setTimeout(function(){
-  if(paused||over||opp.dead||f.dead||f.stun>0||f.fly)return; /* getting hit cancels your swing: no trading blows */
+ f._hit={kind:'hit',opp:opp,type:type,spec:spec,hook:!!f.hookPunch,
+  at:Math.max(1,Math.round(f.atkDur*(spec?.53:.55))),t:0,mid:matchId};
+}
+/* damage/reaction resolve in the SAME rendered frame the fist/foot reaches
+   full extension (atkCurve peaks at p=.55) - frame-counted, so phone refresh
+   rate (30/60/120Hz) and pause can never drift the hit away from the limb */
+function processPendingHits(){
+ fighters.slice().forEach(function(f){
+  var h=f._hit;if(!h)return;h.t++;
+  if(h.t<h.at)return;f._hit=null;
+  if(h.mid!==matchId||!started||over||f.dead||h.opp.dead||f.stun>0||f.fly)return;
+  if(h.kind==='minis')summonMinis(f,h.opp);
+  else if(h.kind==='sing')singSpecial(f,h.opp);
+  else if(h.kind==='bomb')summonBombers(f,h.opp);
+  else resolveHit(f,h.opp,h.type,h.spec,h.hook);
+ });
+}
+function resolveHit(f,opp,type,spec,hookPunch){
+  if(over||opp.dead||f.dead||f.stun>0||f.fly)return; /* getting hit cancels your swing: no trading blows */
   var adx=opp.x-f.x,adz=(opp.z||0)-(f.z||0),ad=Math.hypot(adx,adz);
   if(ad<(spec?2.9:(type==='kick'?2.6:2.3))){
    var d=spec?24+f.m.power:((type==='kick'?18:8)+f.m.power*(type==='kick'?.85:.55));
@@ -1289,9 +1297,9 @@ function attack(f,opp,type){
    if(hadShield&&opp.shield<=0)sfx('shieldbreak');
    opp.hitT=spec?16:10;flashHit(opp);
    /* stun: whoever gets hit cannot attack back right away, so no spam-trading */
-   opp.atk=0;opp.stun=Math.max(opp.stun,wasBlock?8:(spec?32:(type==='kick'?24:16)));
+   opp.atk=0;opp._hit=null;opp.stun=Math.max(opp.stun,wasBlock?8:(spec?32:(type==='kick'?24:16)));
    var ux=ad>.01?adx/ad:(f.flip?-1:1),uz=ad>.01?adz/ad:0;
-    opp.recoilT=wasBlock?8:(spec?18:(type==='kick'?16:14));opp.recoilX=ux;opp.recoilZ=uz;opp.recoilSide=f.hookPunch?1:0; /* head/body snap back from the blow */
+    opp.recoilT=wasBlock?8:(spec?18:(type==='kick'?16:14));opp.recoilX=ux;opp.recoilZ=uz;opp.recoilSide=hookPunch?1:0; /* head/body snap back from the blow */
    if(spec&&opp.hp>0){
     /* special move type is fixed per minister (see SPECIAL_TYPE) */
     var stype=wasBlock?'fence':(SPECIAL_TYPE[f.m.name]||'fence');
@@ -1325,7 +1333,7 @@ function attack(f,opp,type){
    }
    updateHud();
    if(opp.hp<=0&&!over)knockout(f,opp);
-  }},Math.round((spec?330:(type==='kick'?260:215))*10/(5+f.m.speed)*(f._slowK||1)));
+  }
 }
 function backToLobby(){
  clearMinis();clearNotes();
@@ -1496,6 +1504,7 @@ function animate(){
   else if(Math.random()<.055*miniSlow(b))attack(b,a,Math.random()<.45?'kick':'punch');
   if(Math.random()<.005&&b.y<=0){b.vy=.24;sfx('jump')}
  }
+ processPendingHits(); /* contact-frame hits land before posing: no visual delay */
  fighters.forEach(function(f){
   if(f.stun>0)f.stun--;
    if(f.stepT>0){f.stepT--;f.x+=f.stepVx||0;f.z=(f.z||0)+(f.stepVz||0);f.walk+=.35}
