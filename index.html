@@ -94,7 +94,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798883886';
+</style></head><body><script>var GAME_VERSION='1798883999';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -1600,30 +1600,31 @@ function animate(){
    var B=f.bones||{};
    /* guard: fists up by the cheeks, elbows tucked; tiny bounce like a boxer */
    var bobG=f.dead?0:Math.sin(t*7+f.x*2)*.012;
-   var gLh=[.19,1.60+bobG,.28],gLe=[.34,1.38,.18];
-   var gRh=[-.19,1.57-bobG,.25],gRe=[-.35,1.37,.17];
-   if(f.block){gLh=[.15,1.63,.21];gRh=[-.15,1.63,.21];gLe=[.32,1.37,.18];gRe=[-.32,1.37,.18]}
+   var gLh=[.135,1.58+bobG,.21],gLe=[.245,1.33,.10];
+   var gRh=[-.135,1.56-bobG,.20],gRe=[-.245,1.32,.10];
+   if(f.block){gLh=[.105,1.61,.17];gRh=[-.105,1.61,.17];gLe=[.22,1.34,.12];gRe=[-.22,1.34,.12]}
    if(f.stun>0&&!f.dead){gLh[1]-=.09;gRh[1]-=.09} /* guard drops when stunned */
    if(f.walkAmp>.02&&!f.block&&punch===0){ /* arms pump opposite the legs, fists stay up */
     var swA=Math.sin(f.walk)*f.walkAmp;
-    gLh[2]+=swA*.055;gLh[1]+=Math.abs(swA)*.02;gLe[2]+=swA*.03;
-    gRh[2]-=swA*.055;gRh[1]+=Math.abs(swA)*.02;gRe[2]-=swA*.03;}
+    gLh[2]+=swA*.035;gLh[1]+=Math.abs(swA)*.02;gLe[2]+=swA*.03;
+    gRh[2]-=swA*.035;gRh[1]+=Math.abs(swA)*.02;gRe[2]-=swA*.03;}
    var rHand=gRh,rElbow=gRe;
    if(punch!==0){ /* only the right arm punches; left stays in guard */
-    var k=Math.max(-.45,Math.min(1.12,punch));
+    var k=Math.max(-.45,Math.min(1,punch)); /* clamp at 1: fist stops ON the face, never through/behind the head */
     var hook=f.atkType==='special'||f.hookPunch;
-    var extH=hook?[0,1.61,.50]:[-.08,1.60,.58];      /* fallback if foe head unknown */
-    var extE=hook?[-.40,1.50,.22]:[-.14,1.50,.28];
+    var extH=hook?[0,1.61,.46]:[-.08,1.60,.52];      /* fallback if foe head unknown */
+    var extE=hook?[-.34,1.47,.20]:[-.13,1.46,.24];
     try{ /* aim the fist AT the foe's face: face height, ending on the face surface */
      var faceW=new THREE.Vector3(foe.x,1.92+(foe.y||0),foe.z||0);
      if(foe.bones&&foe.bones.Head){foe.bones.Head.getWorldPosition(faceW);faceW.y+=.10}
      var fdx=foe.x-f.x,fdz=(foe.z||0)-(f.z||0),fdl=Math.hypot(fdx,fdz)||1;fdx/=fdl;fdz/=fdl;
-     faceW.x-=fdx*.15;faceW.z-=fdz*.15; /* stop on the face, not through it */
-     if(hook){faceW.x+=-fdz*.13;faceW.z+=fdx*.13} /* hook lands on the side of the face */
+     var backOff=hook?.17:.24; /* head radius + fist radius: contact on the face surface */
+     faceW.x-=fdx*backOff;faceW.z-=fdz*backOff; /* stop on the face, not through/behind it */
+     if(hook){faceW.x+=-fdz*.17;faceW.z+=fdx*.17} /* hook lands on the side of the face */
      f.root.updateMatrixWorld(true);
      var loc=f.glb.worldToLocal(faceW.clone());
      extH=[loc.x/(f.m.female?.9:1),loc.y/(f.m.female?.93:1),loc.z];
-     extE=hook?[-.40,1.50,.22]:[extH[0]*.45,1.48,extH[2]*.38];
+     extE=hook?[-.34,1.47,.20]:[extH[0]*.45,1.45,extH[2]*.36];
     }catch(e){}
     rHand=lerp3(gRh,extH,k);rElbow=lerp3(gRe,extE,k);
     if(hook){var arc=Math.sin(Math.PI*Math.max(0,Math.min(1,k)));rHand[0]-=arc*.17;rHand[1]+=arc*.03}
@@ -1661,10 +1662,10 @@ function animate(){
   /* fighting stance + limb animation */
   /* boxer guard: both fists up by the face; only the right arm punches */
   var swF=Math.sin(f.walk)*f.walkAmp*((f.walkDir!=null&&f.walkDir<-.25)?-1:1);
-  f.armL.rotation.x=-.95+(f.block?-.25:Math.sin(t*7)*.05)-swF*.4;f.armL.rotation.z=.18;
+  f.armL.rotation.x=-.95+(f.block?-.25:Math.sin(t*7)*.05)-swF*.4;f.armL.rotation.z=.07;
   f.armL.userData.elbow.rotation.x=-2.05-(f.block?.25:0)+Math.abs(swF)*.25;
   f.armR.rotation.x=-.95-punch*.55+(f.block?-.25:0)+(punch===0?swF*.4:0);
-  f.armR.rotation.z=-.18-punch*(f.hookPunch?.9:.1);
+  f.armR.rotation.z=-.07-punch*(f.hookPunch?.9:.1);
   f.armR.userData.elbow.rotation.x=-2.05+punch*1.95-(f.block?.25:0)+(punch===0?Math.abs(swF)*.25:0);
   f.legR.rotation.x=kick*-1.9+swF*.55;
   f.legL.rotation.x=-swF*.55;
