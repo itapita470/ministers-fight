@@ -120,7 +120,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #settingsClose{background:linear-gradient(#fde68a,#f59e0b);color:#431407;font-size:21px;padding:12px 42px;border-radius:999px;min-height:52px}
 @media (max-width:600px){#settingsCard{padding:12px}.setRow label{min-width:118px;font-size:17px}.key{height:46px}.qBtn{padding:9px 12px;font-size:16px}}
 #musicBtn{position:fixed;top:12px;left:12px;z-index:500;width:52px;height:52px;border-radius:50%;border:2px solid #facc15;background:#000b;color:#facc15;font-size:24px;font-weight:900;cursor:pointer;touch-action:manipulation}
-</style></head><body><script>var GAME_VERSION='1798911600';
+</style></head><body><script>var GAME_VERSION='1798915200';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -139,6 +139,12 @@ document.body.appendChild(d);});}}catch(e){}</script>
 <div class="setRow"><label>איכות גרפיקה</label>
 <button class="qBtn" data-q="low">נמוכה</button><button class="qBtn" data-q="medium">בינונית</button><button class="qBtn" data-q="high">גבוהה</button><button class="qBtn" data-q="auto">אוטומטית</button>
 <span id="qualityMsg" style="font-family:Arial;font-size:15px;color:#fecaca"></span></div>
+<h3 style="text-align:center;font-size:24px">קופון</h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center">
+<input id="couponCode" type="text" placeholder="קוד קופון" autocomplete="off" style="background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:12px;padding:12px;font-size:16px;font-weight:900;font-family:inherit;text-align:center;min-height:52px;flex:1 1 180px;max-width:320px;box-sizing:border-box">
+<button id="couponBtn" style="background:linear-gradient(#fde68a,#f59e0b);color:#431407;font-size:17px;padding:12px 22px;min-height:52px;border-radius:999px;touch-action:manipulation">מימוש קוד קופון</button>
+</div>
+<div id="couponMsg" style="color:#fde68a;font-size:16px;min-height:22px;text-align:center;margin-top:6px"></div>
 <h3 style="text-align:center;font-size:24px">מקלדת — הכפתורים הכתומים הם כפתורי המשחק</h3>
 <div id="kbWrap"></div>
 <div style="text-align:center;margin-top:16px"><button id="settingsClose">סגור</button></div>
@@ -162,11 +168,6 @@ document.body.appendChild(d);});}}catch(e){}</script>
   <select id="mode"><option value="bot">מול בוט</option><option value="2p">2 שחקנים</option></select>
  </div>
  <button id="startBtn">התחל קרב</button>
- <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center">
-  <input id="couponCode" type="text" placeholder="קוד קופון" style="background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8px;padding:10px;font-weight:900;font-family:inherit;text-align:center">
-  <button id="couponBtn" style="background:linear-gradient(#fde68a,#f59e0b);color:#431407;font-size:16px;padding:10px 22px">מימוש קוד קופון</button>
- </div>
- <div id="couponMsg" style="color:#fde68a;font-size:16px;min-height:20px;text-align:center"></div>
  <div style="color:#d6d3d1;font-size:14px;text-align:center">שחקן 1: A/D שמאל-ימין · W/S קדימה-אחורה · רווח קפיצה · F אגרוף · G בעיטה · R מכה מיוחדת · E/Shift חסימה<br>שחקן 2: חצים לכל הכיוונים · , אגרוף · . בעיטה · N מכה מיוחדת · / קפיצה · M חסימה · עכבר = מבט · ESC = השהייה</div>
 </div>
 <div class="hud" id="hud"><div class="bar"><b id="n1"></b><span class="ko" id="ko1" title="נוקאוטים"></span><div class="shwrap"><div class="sh" id="sh1"></div></div><div class="hpwrap"><div class="hp" id="hp1"></div></div></div><div class="bar"><b id="n2"></b><span class="ko" id="ko2" title="נוקאוטים"></span><div class="shwrap"><div class="sh" id="sh2"></div></div><div class="hpwrap"><div class="hp" id="hp2"></div></div></div></div>
