@@ -120,7 +120,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #settingsClose{background:linear-gradient(#fde68a,#f59e0b);color:#431407;font-size:21px;padding:12px 42px;border-radius:999px;min-height:52px}
 @media (max-width:600px){#settingsCard{padding:12px}.setRow label{min-width:118px;font-size:17px}.key{height:46px}.qBtn{padding:9px 12px;font-size:16px}}
 #musicBtn{position:fixed;top:12px;left:12px;z-index:500;width:52px;height:52px;border-radius:50%;border:2px solid #facc15;background:#000b;color:#facc15;font-size:24px;font-weight:900;cursor:pointer;touch-action:manipulation}
-</style></head><body><script>var GAME_VERSION='1798922400';
+</style></head><body><script>var GAME_VERSION='1798926000';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -129,7 +129,7 @@ d.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;pointer-events
 d.innerHTML='<div style="background:#1c0a0a;border:3px solid #facc15;border-radius:20px;padding:30px;text-align:center;color:#fff;font-family:Arial"><h1 style="color:#facc15;margin:0 0 14px">עדכון מושלם</h1><button style="font-size:20px;padding:12px 36px;border-radius:999px;border:0;background:#f59e0b;font-weight:900;cursor:pointer;touch-action:manipulation;min-width:140px;min-height:52px">יאללה</button></div>';
 d.querySelector('button').onclick=function(){d.remove()};
 document.body.appendChild(d);});}}catch(e){}</script>
-<div id="loading"><video id="loadVideo" autoplay muted loop playsinline preload="auto"></video><h1 class="title">קרב השרים</h1><div id="loadCount">נטענו 0 מתוך 44 קבצים</div><div id="loadBarWrap"><div id="loadBar"></div></div><div id="loadMsg">טוען את כל הקבצים...</div><button id="loadSkip" style="display:inline-block;margin-top:18px;font-size:20px;padding:12px 40px;min-width:140px;min-height:52px;border-radius:999px;border:0;background:#f59e0b;font-weight:900;cursor:pointer;touch-action:manipulation">דלג</button></div><script src="loading.js?v=70"></script>
+<div id="loading"><video id="loadVideo" autoplay muted loop playsinline preload="auto"></video><h1 class="title">קרב השרים</h1><div id="loadCount">נטענו 0 מתוך 44 קבצים</div><div id="loadBarWrap"><div id="loadBar"></div></div><div id="loadMsg">טוען את כל הקבצים...</div><button id="loadSkip" style="display:inline-block;margin-top:18px;font-size:20px;padding:12px 40px;min-width:140px;min-height:52px;border-radius:999px;border:0;background:#f59e0b;font-weight:900;cursor:pointer;touch-action:manipulation">דלג</button></div><script src="loading.js?v=74"></script>
 <button id="musicBtn" aria-label="מוזיקה">♪</button>
 <button id="settingsBtn" aria-label="הגדרות">⚙</button><div id="fpsBox">FPS: --</div>
 <div id="settings"><div id="settingsCard">
@@ -1417,7 +1417,7 @@ function attack(f,opp,type){
  var slowK=miniSlow(f)<1?1.9:1;f._slowK=slowK;f.atkDur=Math.max(14,Math.round((spec?34:(type==='kick'?27:22))*10/(5+f.m.speed)*slowK));f.atk=f.atkDur;f.atkType=type;
  if(type==='punch')f.hookPunch=!f.hookPunch; /* alternate a clear straight and a clear hook */
  f.cool=Math.round((spec?42:(type==='kick'?42:24))*10/(5+f.m.speed)*slowK); /* faster minister = faster attacks */
- if(spec)f.specCool=600; /* 10s special cooldown */
+ if(spec)f.specCool=1200; /* 20s special cooldown */
  sfx(type);
  if(spec&&(f.m.name==='ביבי נתניהו'||f.m.name==='טלי גוטליב'||f.m.name==='אחמד טיבי')){
   /* summon/sing exactly at the gesture's contact frame (see processPendingHits) */
@@ -1555,13 +1555,13 @@ document.querySelectorAll('.ctl .tbtn').forEach(function(b){
  ['pointerup','pointercancel'].forEach(function(ev){base.addEventListener(ev,end)});
  base.addEventListener('contextmenu',function(e){e.preventDefault()});
 })();
-/* special-move circular recharge meter: fills up over the 10s cooldown */
+/* special-move circular recharge meter: fills up over the 20s cooldown */
 (function(){
  var fg=document.getElementById('specRingFg'),secs=document.getElementById('specSecs'),btn=document.getElementById('btnSpecial');
  var C=2*Math.PI*46;fg.style.strokeDasharray=C;fg.style.strokeDashoffset=0;
  setInterval(function(){
   var cool=(typeof fighters!=='undefined'&&fighters&&fighters[0])?fighters[0].specCool:0;
-  var frac=cool>0?Math.max(0,1-cool/600):1; /* specCool counts 600 frames = 10s */
+  var frac=cool>0?Math.max(0,1-cool/1200):1; /* specCool counts 1200 frames = 20s */
   fg.style.strokeDashoffset=C*(1-frac);
   if(cool>0){btn.classList.add('cooling');secs.style.display='flex';secs.textContent=Math.ceil(cool/60)}
   else{btn.classList.remove('cooling');secs.style.display='none'}
@@ -1699,13 +1699,24 @@ function animate(){
  if(mode==='2p'){
   control(b,a,keys.arrowleft,keys.arrowright,keys['/'],keys[',']||keys.numpad1,keys['.']||keys.numpad2,keys.m,keys.arrowup,keys.arrowdown,keys.n);
  }else if(!b.dead&&!over&&b.stun<=0&&!(b.dizzy>0)&&!b.fly&&b.downT<=0&&!b.climb&&!b.climbWait){
-  var dx=a.x-b.x,dz=(a.z||0)-(b.z||0),dist=Math.hypot(dx,dz);
-  b.block=(a.atk>0&&dist<2.4&&Math.random()<.38);
+  var dx=a.x-b.x,dz=(a.z||0)-(b.z||0),dist=Math.hypot(dx,dz)||.01;
+  /* smarter bot: blocks incoming, keeps spacing, strafes, retreats when hurt, punishes whiffs */
+  if(b._think==null)b._think=0;b._think--;
+  if(b._think<=0){b._think=18+Math.random()*22;b._strafe=(Math.random()<.5?-1:1);b._aggro=.6+Math.random()*.7}
+  var incoming=a.atk>0&&dist<2.6;
+  b.block=incoming&&Math.random()<.62;
   b.moveX=0;b.moveZ=0;b.moveSpeed=0;
-  if(dist>1.55&&b.atk<=0){var bsp=.073*miniSlow(b);b.x+=dx/dist*bsp;b.z=(b.z||0)+dz/dist*bsp;b.walk+=bsp*3.4;b.moveX=dx/dist;b.moveZ=dz/dist;b.moveSpeed=bsp}
-  else if(b.specCool<=0&&Math.random()<.004)attack(b,a,'special');
-  else if(Math.random()<.055*miniSlow(b))attack(b,a,Math.random()<.45?'kick':'punch');
-  if(Math.random()<.005&&b.y<=0){b.vy=.24;sfx('jump')}
+  var want=(b.hp<(b.maxHp||100)*.3)?2.3:1.45;
+  if(b.atk<=0&&!b.block){
+   var mx=0,mz=0;
+   if(dist>want+.25){mx=dx/dist;mz=dz/dist}else if(dist<want-.35){mx=-dx/dist;mz=-dz/dist}
+   mx+=(-dz/dist)*b._strafe*.55;mz+=(dx/dist)*b._strafe*.55;
+   var ml=Math.hypot(mx,mz)||1,bsp=.082*miniSlow(b);
+   b.x+=mx/ml*bsp;b.z=(b.z||0)+mz/ml*bsp;b.walk+=bsp*3.4;b.moveX=mx/ml;b.moveZ=mz/ml;b.moveSpeed=bsp}
+  if(dist<2.2&&b.specCool<=0&&!a.block&&Math.random()<.03)attack(b,a,'special');
+  else if(dist<1.9&&Math.random()<(.055+.035*(b._aggro||1))*miniSlow(b))attack(b,a,Math.random()<(dist>1.5?.6:.35)?'kick':'punch');
+  else if(a.atk>0&&dist>=2.2&&dist<3.2&&Math.random()<.02)attack(b,a,'kick');
+  if(incoming&&Math.random()<.012&&b.y<=0){b.vy=.24;sfx('jump')}
  }
  processPendingHits(); /* contact-frame hits land before posing: no visual delay */
  fighters.forEach(function(f){
