@@ -120,7 +120,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #settingsClose{background:linear-gradient(#fde68a,#f59e0b);color:#431407;font-size:21px;padding:12px 42px;border-radius:999px;min-height:52px}
 @media (max-width:600px){#settingsCard{padding:12px}.setRow label{min-width:118px;font-size:17px}.key{height:46px}.qBtn{padding:9px 12px;font-size:16px}}
 #musicBtn{position:fixed;top:12px;left:12px;z-index:500;width:52px;height:52px;border-radius:50%;border:2px solid #facc15;background:#000b;color:#facc15;font-size:24px;font-weight:900;cursor:pointer;touch-action:manipulation}
-</style></head><body><script>var GAME_VERSION='1798936800';
+</style></head><body><script>var GAME_VERSION='1798940400';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -1414,9 +1414,15 @@ function attack(f,opp,type){
  if(f.cool>0||f.atk>0||f.dead||over||f.stun>0||f.dizzy>0||f.fly||f.downT>0||f.climb||f.climbWait)return;
  if(type==='special'&&f.specCool>0)return;
  var spec=type==='special';
- var slowK=miniSlow(f)<1?1.9:1;f._slowK=slowK;f.atkDur=Math.max(14,Math.round((spec?34:(type==='kick'?27:22))*10/(5+f.m.speed)*slowK));f.atk=f.atkDur;f.atkType=type;
- if(type==='punch')f.hookPunch=!f.hookPunch; /* alternate a clear straight and a clear hook */
- f.cool=Math.round((spec?42:(type==='kick'?42:24))*10/(5+f.m.speed)*slowK); /* faster minister = faster attacks */
+ var slowK=miniSlow(f)<1?1.9:1;f._slowK=slowK;
+ /* real boxing combo: jab (lead/left, fast) -> cross (rear/right, body behind it)
+    -> hook (lead/left, arcing, hardest); kicks alternate roundhouse / spin kick */
+ if(type==='punch'){f.punchCombo=((f.punchCombo||0)+1)%3;f.punchKind=['jab','cross','hook'][f.punchCombo];f.hookPunch=f.punchKind==='hook'}
+ if(type==='kick'){f.spinKick=!f.spinKick}
+ var baseDur=spec?34:(type==='kick'?(f.spinKick?32:27):(f.punchKind==='jab'?18:(f.punchKind==='hook'?26:22)));
+ f.atkDur=Math.max(13,Math.round(baseDur*10/(5+f.m.speed)*slowK));f.atk=f.atkDur;f.atkType=type;
+ var baseCool=spec?42:(type==='kick'?(f.spinKick?48:42):(f.punchKind==='jab'?19:(f.punchKind==='hook'?29:24)));
+ f.cool=Math.round(baseCool*10/(5+f.m.speed)*slowK); /* faster minister = faster attacks */
  if(spec)f.specCool=1200; /* 20s special cooldown */
  sfx(type);
  if(spec&&(f.m.name==='ביבי נתניהו'||f.m.name==='טלי גוטליב'||f.m.name==='אחמד טיבי')){
@@ -1428,9 +1434,9 @@ function attack(f,opp,type){
  var lx=opp.x-f.x,lz=(opp.z||0)-(f.z||0),ld=Math.hypot(lx,lz);
  /* real step-in: close to fist-to-face / foot-to-body distance over ~12 frames,
     so the strike visibly lands instead of swinging in the air */
- var wantD=spec?1.05:(type==='kick'?1.30:1.02);
+ var wantD=spec?1.05:(type==='kick'?(f.spinKick?1.38:1.30):(f.punchKind==='hook'?.92:(f.punchKind==='cross'?1.06:1.02))); /* hook steps in close, jab probes from range */
  if(ld>wantD&&ld<3.4){var step=Math.min(ld-wantD,1.25);f.stepT=9;f.stepVx=lx/ld*step/9;f.stepVz=lz/ld*step/9}
- f._hit={kind:'hit',opp:opp,type:type,spec:spec,hook:!!f.hookPunch,
+ f._hit={kind:'hit',opp:opp,type:type,spec:spec,hook:!!f.hookPunch,pkind:f.punchKind,spin:!!f.spinKick,
   at:Math.max(1,Math.round(f.atkDur*(spec?.53:.55))),t:0,mid:matchId};
 }
 /* damage/reaction resolve in the SAME rendered frame the fist/foot reaches
@@ -1444,14 +1450,16 @@ function processPendingHits(){
   if(h.kind==='minis')summonMinis(f,h.opp);
   else if(h.kind==='sing')singSpecial(f,h.opp);
   else if(h.kind==='bomb')summonBombers(f,h.opp);
-  else resolveHit(f,h.opp,h.type,h.spec,h.hook);
+  else resolveHit(f,h.opp,h.type,h.spec,h.hook,h.pkind,h.spin);
  });
 }
-function resolveHit(f,opp,type,spec,hookPunch){
+function resolveHit(f,opp,type,spec,hookPunch,pkind,spinKick){
   if(over||opp.dead||f.dead||f.stun>0||f.fly)return; /* getting hit cancels your swing: no trading blows */
   var adx=opp.x-f.x,adz=(opp.z||0)-(f.z||0),ad=Math.hypot(adx,adz);
   if(ad<(spec?2.9:(type==='kick'?2.6:2.3))){
    var d=spec?24+f.m.power:((type==='kick'?9:5)+f.m.power*(type==='kick'?.5:.35)); /* weakened: kicks ~half, punches ~third less */
+   if(type==='punch')d*=pkind==='jab'?.72:(pkind==='hook'?1.32:1.14); /* jab light/fast, cross solid, hook hardest */
+   if(type==='kick'&&spinKick)d*=1.28; /* spin kick carries the whole body */
    if(document.getElementById('mode').value==='bot'&&f===fighters[1])d*=.62; /* weaker bot */
    var wasBlock=opp.block;
    var kahanaHit=kaplanActive&&!(document.getElementById('mode').value==='bot'&&f===fighters[1])&&f.m.name==='איתמר בן גביר'&&['אחמד טיבי','מנסור עבאס','איימן עודה'].indexOf(opp.m.name)>=0; /* Kaplan works for player 1 and human player 2, never for the bot */
@@ -1768,9 +1776,19 @@ function stepGame(){
    else if(f.hp<(f.maxHp||100))f.hp=Math.min(f.maxHp||100,f.hp+.03);
    updateHud()}
    if(!f.dead&&f.y<=0&&f.walk-(f._stepWalk||0)>=6){f._stepWalk=f.walk;sfx('step')}
-   var adur=f.atkDur||16;var atkV=f.atk>0?atkCurve((adur-f.atk)/adur):0;
+   var adur=f.atkDur||16;var atkP=f.atk>0?(adur-f.atk)/adur:0;var atkV=f.atk>0?atkCurve(atkP):0;
+  if(f.atkType==='punch'&&f.punchKind==='jab'&&atkV<0)atkV*=.4; /* jab: almost no windup, snaps out */
   var punch=(f.atkType==='punch'||f.atkType==='special')?atkV*(f.atkType==='special'?1.35:1):0;
   var kick=f.atkType==='kick'?atkV:0;
+  /* body rotation into the strike, like a real boxer: lead shoulder drives the
+     jab/hook, rear hip+shoulder drive the cross; roundhouse pivots the hips */
+  var twist=0;
+  if(punch!==0)twist=(f.atkType==='special'?-.38:(f.punchKind==='jab'?-.24:(f.punchKind==='hook'?-.68:.48)))*Math.max(-.45,Math.min(1,punch));
+  else if(kick!==0&&!f.spinKick)twist=.55*Math.max(-.35,Math.min(1,kick));
+  /* spin kick: full 360 turn completed exactly at the contact frame (p=.55),
+     so the foot lands facing the foe, then he settles back into stance */
+  var spinAng=0;
+  if(kick!==0&&f.spinKick){var sp2=Math.min(1,atkP/.55);spinAng=-Math.PI*2*(sp2*sp2*(3-2*sp2))}
   var foe=f===fighters[0]?fighters[1]:fighters[0];
   var mvx=f.moveX||0,mvz=f.moveZ||0;
   var walking=Math.hypot(mvx,mvz)>.1&&!f.dead&&!f.fly&&f.downT<=0&&!f.climb&&f.y<=0&&f.atk<=0&&!f.block&&f.stun<=0&&!(f.dizzy>0);
@@ -1789,9 +1807,9 @@ function stepGame(){
   var bob=f.dead?0:(walking||f.stepT>0?Math.abs(Math.sin(f.walk))*.045*f.walkAmp:Math.sin(t*3+f.x)*.008);
   if(f.dizzy>0&&!f.dead)f.dizzy--;
    if(f.hitT>0)f.hitT--;f.root.position.set(f.x+(f.hitT?Math.sin(t*90)*.045*f.hitT/10:0),f.y+bob,f.z||0);
-  f.root.rotation.y=f.faceY-punch*.38+kick*.3+(f.dizzy>0?Math.sin(t*6.5)*1.1:0); /* dizzy: spinning/swaying */
+  f.root.rotation.y=f.faceY+twist+spinAng+(f.dizzy>0?Math.sin(t*6.5)*1.1:0); /* dizzy: spinning/swaying */
    f.root.rotation.z=f.dizzy>0&&!f.dead?Math.sin(t*9)*.2:0;
-  var lunge=Math.max(0,punch)*.30+Math.max(0,kick)*.22,ldx=foe.x-f.x,ldz=(foe.z||0)-(f.z||0),ldl=Math.hypot(ldx,ldz)||1;
+  var lunge=Math.max(0,punch)*(f.punchKind==='jab'?.16:(f.punchKind==='hook'?.24:.34))+Math.max(0,kick)*(f.spinKick?.30:.22), /* step in behind cross/spin, jab stays light */ldx=foe.x-f.x,ldz=(foe.z||0)-(f.z||0),ldl=Math.hypot(ldx,ldz)||1;
   f.root.position.x+=ldx/ldl*lunge;f.root.position.z+=ldz/ldl*lunge;
    if(rec>0){f.root.position.x+=(f.recoilX||0)*.26*rec;f.root.position.z+=(f.recoilZ||0)*.26*rec} /* knocked back by the hit */
   f.root.position.y+=Math.min(0,atkV)*.09+Math.max(0,kick)*.07; /* crouch into the windup, rise through the kick */
@@ -1820,36 +1838,43 @@ function stepGame(){
     var swA=Math.sin(f.walk)*f.walkAmp;
     gLh[2]+=swA*.035;gLh[1]+=Math.abs(swA)*.02;gLe[2]+=swA*.03;
     gRh[2]-=swA*.035;gRh[1]+=Math.abs(swA)*.02;gRe[2]-=swA*.03;}
-   var rHand=gRh,rElbow=gRe;
-   if(punch!==0){ /* only the right arm punches; left stays in guard */
+   var rHand=gRh,rElbow=gRe,lHand=gLh,lElbow=gLe;
+   if(kick!==0){ /* arms swing against the kick for balance, guard stays up */
+    var ksw=Math.max(-.35,Math.min(1,kick))*(f.spinKick?.16:.10);
+    lHand=[gLh[0],gLh[1],gLh[2]-ksw];rHand=[gRh[0],gRh[1],gRh[2]+ksw];}
+   if(punch!==0){ /* one arm punches, the other stays glued to the face (guard) */
     var k=Math.max(-.45,Math.min(1,punch)); /* clamp at 1: fist stops ON the face, never through/behind the head */
-    var hook=f.atkType==='special'||f.hookPunch;
-    var extH=hook?[0,1.61,.46]:[-.08,1.60,.52];      /* fallback if foe head unknown */
-    var extE=hook?[-.34,1.47,.20]:[-.13,1.46,.24];
+    var hook=f.atkType==='special'||f.punchKind==='hook';
+    var lead=f.atkType==='punch'&&f.punchKind!=='cross'; /* jab+hook = lead (left) arm, cross+special = rear (right) */
+    var sgn=lead?1:-1;
+    var extH=hook?[0,1.61,.46]:[sgn*.08,1.60,.52];      /* fallback if foe head unknown */
+    var extE=hook?[sgn*.34,1.47,.20]:[sgn*.13,1.46,.24];
     try{ /* aim the fist AT the foe's face: face height, ending on the face surface */
      var faceW=new THREE.Vector3(foe.x,1.92+(foe.y||0),foe.z||0);
      if(foe.bones&&foe.bones.Head){foe.bones.Head.getWorldPosition(faceW);faceW.y+=.10}
      var fdx=foe.x-f.x,fdz=(foe.z||0)-(f.z||0),fdl=Math.hypot(fdx,fdz)||1;fdx/=fdl;fdz/=fdl;
      var backOff=hook?.17:.24; /* head radius + fist radius: contact on the face surface */
      faceW.x-=fdx*backOff;faceW.z-=fdz*backOff; /* stop on the face, not through/behind it */
-     if(hook){faceW.x+=-fdz*.17;faceW.z+=fdx*.17} /* hook lands on the side of the face */
+     if(hook){faceW.x+=-fdz*.17*sgn;faceW.z+=fdx*.17*sgn} /* hook lands on the side of the face */
      f.root.updateMatrixWorld(true);
      var loc=f.glb.worldToLocal(faceW.clone());
      extH=[loc.x/(f.m.female?.9:1),loc.y/(f.m.female?.93:1),loc.z];
-     extE=hook?[-.34,1.47,.20]:[extH[0]*.45,1.45,extH[2]*.36];
+     extE=hook?[sgn*.34,1.47,.20]:[extH[0]*.45,1.45,extH[2]*.36]; /* elbow under the fist: straight line shoulder->face */
     }catch(e){}
-    rHand=lerp3(gRh,extH,k);rElbow=lerp3(gRe,extE,k);
-    if(hook){var arc=Math.sin(Math.PI*Math.max(0,Math.min(1,k)));rHand[0]-=arc*.17;rHand[1]+=arc*.03}
+    if(lead){lHand=lerp3(gLh,extH,k);lElbow=lerp3(gLe,extE,k);
+     if(hook){var arc=Math.sin(Math.PI*Math.max(0,Math.min(1,k)));lHand[0]+=arc*.19;lHand[1]+=arc*.03} /* hook arcs in from the side */
+    }else{rHand=lerp3(gRh,extH,k);rElbow=lerp3(gRe,extE,k);
+     if(hook){var arc2=Math.sin(Math.PI*Math.max(0,Math.min(1,k)));rHand[0]-=arc2*.17;rHand[1]+=arc2*.03}}
    }
    if(f.dead||f.fly||f.downT>0){ /* knocked down: arms go limp, no guard */
-    gLh=[.46,1.02,.04];gLe=[.41,1.24,0];rHand=[-.46,1.02,.04];rElbow=[-.41,1.24,0];
+    lHand=[.46,1.02,.04];lElbow=[.41,1.24,0];rHand=[-.46,1.02,.04];rElbow=[-.41,1.24,0];
    }else if(f.climb){ /* climbing back in: both hands up on the ropes */
-    gLh=[.24,1.86,.30];gLe=[.38,1.56,.16];rHand=[-.24,1.86,.30];rElbow=[-.38,1.56,.16];
+    lHand=[.24,1.86,.30];lElbow=[.38,1.56,.16];rHand=[-.24,1.86,.30];rElbow=[-.38,1.56,.16];
    }
-   if(B.Chest){B.Chest.rotation.x=punch*.18-kick*.26-.30*rec+(f.walking?.10*f.walkAmp:0);B.Chest.rotation.y=-punch*.5+kick*.45+Math.sin(f.walk)*.10*f.walkAmp;B.Chest.rotation.z=punch*.08-kick*.18+.22*rec*(f.recoilSide?1:-.4)+Math.sin(f.walk)*.035*f.walkAmp}
+   if(B.Chest){B.Chest.rotation.x=punch*.18-kick*.26-.30*rec+(f.walking?.10*f.walkAmp:0);B.Chest.rotation.y=twist*1.25+Math.sin(f.walk)*.10*f.walkAmp;B.Chest.rotation.z=punch*.08-kick*.18+.22*rec*(f.recoilSide?1:-.4)+Math.sin(f.walk)*.035*f.walkAmp} /* shoulders rotate through the punch/kick */
    if(B.Head&&rec>0){B.Head.rotation.set(-.55*rec,0,.38*rec*(f.recoilSide?1:-.35))} /* head snaps back/sideways */
    f.root.updateMatrixWorld(true);
-   poseArm(f,'L',gLh,gLe);f.root.updateMatrixWorld(true);poseArm(f,'R',rHand,rElbow);
+   poseArm(f,'L',lHand,lElbow);f.root.updateMatrixWorld(true);poseArm(f,'R',rHand,rElbow);
    if(kick!==0&&B.UpperLeg_R&&B.LowerLeg_R){ /* kick aimed AT the foe's body, foot lands on the torso */
     try{
      var footB=B.Foot_R||(B.LowerLeg_R.children||[]).filter(function(c){return c.isBone})[0];
@@ -1863,7 +1888,7 @@ function stepGame(){
       torsoW.x-=kdx*.26;torsoW.z-=kdz*.26; /* foot stops on the body surface */
       var kk=Math.max(-.35,Math.min(1.08,kick));
       var footT=curF.clone().lerp(torsoW,kk);
-      var kneeT=hipW.clone().lerp(footT,.5);kneeT.y+=.20*Math.max(0,kk); /* knee up through the kick */
+      var kneeT=hipW.clone().lerp(footT,.5);kneeT.y+=(f.spinKick?.30:.20)*Math.max(0,kk); /* knee chambers up, higher on the spin kick */
       aimBone(B.UpperLeg_R,B.LowerLeg_R,kneeT);f.root.updateMatrixWorld(true);
       aimBone(B.LowerLeg_R,footB,footT);
      }else throw 0;
@@ -1874,16 +1899,17 @@ function stepGame(){
   /* fighting stance + limb animation */
   /* boxer guard: both fists up by the face; only the right arm punches */
   var swF=Math.sin(f.walk)*f.walkAmp*((f.walkDir!=null&&f.walkDir<-.25)?-1:1);
-  f.armL.rotation.x=-.95+(f.block?-.25:Math.sin(t*7)*.05)-swF*.4;f.armL.rotation.z=.07;
-  f.armL.userData.elbow.rotation.x=-2.05-(f.block?.25:0)+Math.abs(swF)*.25;
-  f.armR.rotation.x=-.95-punch*.55+(f.block?-.25:0)+(punch===0?swF*.4:0);
-  f.armR.rotation.z=-.07-punch*(f.hookPunch?.9:.1);
-  f.armR.userData.elbow.rotation.x=-2.05+punch*1.95-(f.block?.25:0)+(punch===0?Math.abs(swF)*.25:0);
+  var leadFb=f.atkType==='punch'&&f.punchKind!=='cross';
+  f.armL.rotation.x=-.95+(f.block?-.25:Math.sin(t*7)*.05)-swF*.4-(leadFb?punch*.55:0);f.armL.rotation.z=.07+(leadFb?punch*(f.punchKind==='hook'?.9:.1):0);
+  f.armL.userData.elbow.rotation.x=-2.05-(f.block?.25:0)+Math.abs(swF)*.25+(leadFb?punch*1.95:0);
+  f.armR.rotation.x=-.95-(leadFb?0:punch*.55)+(f.block?-.25:0)+(punch===0?swF*.4:0);
+  f.armR.rotation.z=-.07-(leadFb?0:punch*(f.hookPunch?.9:.1));
+  f.armR.userData.elbow.rotation.x=-2.05+(leadFb?0:punch*1.95)-(f.block?.25:0)+(punch===0?Math.abs(swF)*.25:0);
   f.legR.rotation.x=kick*-1.9+swF*.55;
   f.legL.rotation.x=-swF*.55;
   f.legR.userData.knee.rotation.x=kick*(1-kick)*2.4+Math.max(0,-Math.sin(f.walk))*.7*f.walkAmp;
   f.legL.userData.knee.rotation.x=Math.max(0,Math.sin(f.walk))*.7*f.walkAmp;
-  f.body.rotation.x=punch*.15-kick*.2+(f.walking?.08*f.walkAmp:0);f.body.rotation.y=-punch*.85+kick*.45+swF*.14;
+  f.body.rotation.x=punch*.15-kick*.2+(f.walking?.08*f.walkAmp:0);f.body.rotation.y=twist*1.4+swF*.14;
   f.head.rotation.y=Math.sin(t*2+f.x)*.08;
   }
   f.moveX=0;f.moveZ=0;f.moveSpeed=0;
