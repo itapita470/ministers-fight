@@ -107,8 +107,9 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #introVS{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:4;color:#facc15;font-weight:900;font-style:italic;font-size:clamp(44px,14vmin,130px);text-shadow:0 6px 0 #991b1b,0 12px 34px #000}
 #introFight{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:5;color:#facc15;font-weight:900;font-style:italic;font-size:clamp(60px,20vmin,190px);text-shadow:0 8px 0 #991b1b,0 16px 44px #000;background:#fff3}
 #introSkip{position:absolute;bottom:3vh;left:50%;transform:translateX(-50%);z-index:6;color:#fff;background:#000a;border:2px solid #facc15;border-radius:999px;padding:8px 22px;font-weight:900;font-size:16px;cursor:pointer}
+#deskSpec{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:7;display:none;align-items:center;gap:10px;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.7);border-radius:999px;padding:8px 16px;color:#fff;font-weight:900;font-size:15px;pointer-events:none}#deskSpec .track{width:180px;height:14px;background:#ffffff33;border-radius:999px;overflow:hidden}#deskSpecFill{height:100%;width:100%;background:#facc15;border-radius:999px;transition:width .08s linear}#deskSpec.cooling #deskSpecFill{background:#f59e0b}
 #musicBtn{position:fixed;top:12px;left:12px;z-index:500;width:52px;height:52px;border-radius:50%;border:2px solid #facc15;background:#000b;color:#facc15;font-size:24px;font-weight:900;cursor:pointer;touch-action:manipulation}
-</style></head><body><script>var GAME_VERSION='1798889457';
+</style></head><body><script>var GAME_VERSION='1798893600';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -145,7 +146,7 @@ document.body.appendChild(d);});}}catch(e){}</script>
  <div style="color:#d6d3d1;font-size:14px;text-align:center">שחקן 1: A/D שמאל-ימין · W/S קדימה-אחורה · רווח קפיצה · F אגרוף · G בעיטה · R מכה מיוחדת · E/Shift חסימה<br>שחקן 2: חצים לכל הכיוונים · , אגרוף · . בעיטה · N מכה מיוחדת · / קפיצה · M חסימה · עכבר = מבט · ESC = השהייה</div>
 </div>
 <div class="hud" id="hud"><div class="bar"><b id="n1"></b><span class="ko" id="ko1" title="נוקאוטים"></span><div class="shwrap"><div class="sh" id="sh1"></div></div><div class="hpwrap"><div class="hp" id="hp1"></div></div></div><div class="bar"><b id="n2"></b><span class="ko" id="ko2" title="נוקאוטים"></span><div class="shwrap"><div class="sh" id="sh2"></div></div><div class="hpwrap"><div class="hp" id="hp2"></div></div></div></div>
-<button id="pauseBtn" aria-label="הפסקה">❚❚</button><div id="flash"></div>
+<button id="pauseBtn" aria-label="הפסקה">❚❚</button><div id="deskSpec"><span>⚡ מיוחד (R)</span><div class="track"><div id="deskSpecFill"></div></div><span id="deskSpecSecs"></span></div><div id="flash"></div>
 <div id="winText"><div id="winName"></div><div id="faceWrap"><canvas id="loserCanvas" width="640" height="640"></canvas><div id="loserStamp">LOSER</div></div><div id="winSub"></div></div>
 <div id="singBubble" style="display:none;position:fixed;top:16%;left:50%;transform:translateX(-50%) rotate(-2deg);z-index:40;background:#fff;color:#be185d;font-weight:900;font-size:clamp(16px,4.5vmin,38px);padding:min(12px,2.5vmin) min(22px,5vmin);max-width:92vw;box-sizing:border-box;text-align:center;border-radius:999px;border:4px solid #ec4899;box-shadow:0 10px 30px #000a;pointer-events:none;direction:rtl">♪ לה לה לה לא יקרה לה לה לה אף פעם ♪</div>
 <div id="harediBubble" style="display:none;position:fixed;top:16%;left:50%;transform:translateX(-50%) rotate(-2deg);z-index:40;background:#111;color:#fff;font-weight:900;font-size:clamp(18px,5.5vmin,44px);padding:min(12px,2.5vmin) min(24px,5vmin);max-width:88vw;box-sizing:border-box;text-align:center;white-space:nowrap;border-radius:16px;border:4px solid #fff;box-shadow:0 10px 30px #000a;pointer-events:none;direction:rtl">נמות ולא נתגייס</div>
@@ -158,7 +159,7 @@ document.body.appendChild(d);});}}catch(e){}</script>
  <button class="tbtn" id="btnJump" data-k="jump" aria-label="קפיצה"><svg viewBox="0 0 24 24"><path d="M12 20V6"/><path d="M5 12l7-7 7 7"/></svg><span>קפיצה</span></button>
  <button class="tbtn" id="btnBlock" data-k="block" aria-label="חסימה"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg><span>חסימה</span></button>
 </div>
-<script src="heads.js?v=1798872000"></script>
+<script src="heads.js?v=1798893600"></script>
 <script>
 var MINISTERS=[
 {name:'ביבי נתניהו',role:'ראש ממשלה לשעבר',level:9,power:9,speed:5,hp:120,skin:0xf2c29b,hair:0x9ca3af,suit:0x1e293b,tie:0x2563eb,bw:1.28,bh:1.05,bd:1.24,mesh:{head:1,chest:1.08,hips:1.05,arms:1,legs:1,shirt:0xf8fafc},photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Benjamin%20Netanyahu%2C%20February%202023%20(3x4%20cropped).jpg?width=400'},
@@ -250,27 +251,15 @@ function sfx(name){try{switch(name){
  }}catch(e){}}
 function pop(){sfx('button')}
 
-/* ---- Hava Nagila background music (synthesized, no file) + mute ---- */
-var musicOn=true,musicTimer=null,musicStep=0;
+/* ---- Hava Nagila background music: full recording from Itai's video (in heads.js), loop, original speed/pitch ---- */
+var musicOn=true,musicAudio=null;
 try{musicOn=localStorage.getItem('mf_music_off')!=='1'}catch(e){}
-var HAVA=[64,64,68,65,64,68,68,71,69,68,69,69,72,71,69,68,65,64,65,64,
-64,64,68,65,64,68,68,71,69,68,69,69,72,71,69,68,65,64,65,64,
-68,68,65,64,64,64,65,65,64,62,62,62,62,65,64,62,62,57,68,65,64,65,64,
-68,68,65,64,64,64,65,65,64,62,62,62,62,65,64,62,62,57,68,65,64,65,64];
-function mfreq(m){return 440*Math.pow(2,(m-69)/12)}
-function musicNote(m,delay,vol,type,dur){var a=ac();if(!a)return;var t0=a.currentTime+delay;
- var o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=mfreq(m);
- g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.02);
- g.gain.exponentialRampToValueAtTime(.001,t0+dur);
- o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+dur+.05)}
-function startMusic(){if(!musicOn||musicTimer)return;var a=ac();if(!a)return;
- var beat=.215;
- musicTimer=setInterval(function(){if(!musicOn)return;
-  var m=HAVA[musicStep%HAVA.length];
-  musicNote(m,0,.055,'triangle',beat*1.7);musicNote(m+12,0,.018,'sine',beat*1.4);
-  if(musicStep%2===0)musicNote(m-24,0,.045,'sine',beat*1.9);
-  musicStep++},beat*1000)}
-function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+function startMusic(){if(!musicOn)return;
+ if(!musicAudio){if(typeof HAVA_B64==='undefined')return;
+  musicAudio=new Audio('data:audio/ogg;base64,'+HAVA_B64);
+  musicAudio.loop=true;musicAudio.volume=.55;musicAudio.playbackRate=1}
+ var p=musicAudio.play();if(p&&p.catch)p.catch(function(){})}
+function stopMusic(){if(musicAudio)musicAudio.pause()}
 function refreshMusicBtn(){var b=document.getElementById('musicBtn');if(b){b.textContent=musicOn?'♪':'✕';b.style.opacity=musicOn?'1':'.55'}}
 document.getElementById('musicBtn').onclick=function(e){e.stopPropagation();musicOn=!musicOn;
  try{localStorage.setItem('mf_music_off',musicOn?'0':'1')}catch(err){}
@@ -1422,7 +1411,7 @@ function backToLobby(){
  if(document.exitPointerLock)document.exitPointerLock();
  started=false;over=false;paused=false;
  document.getElementById('winText').style.display='none';document.getElementById('faceWrap').style.display='none';
- document.getElementById('pause').style.display='none';
+ document.getElementById('pause').style.display='none';document.getElementById('deskSpec').style.display='none';
  document.getElementById('hud').style.display='none';document.getElementById('pauseBtn').style.display='none';
  document.getElementById('ctl').style.display='none';
  if(renderer)renderer.domElement.style.display='none';
@@ -1476,6 +1465,10 @@ document.querySelectorAll('.ctl .tbtn').forEach(function(b){
   fg.style.strokeDashoffset=C*(1-frac);
   if(cool>0){btn.classList.add('cooling');secs.style.display='flex';secs.textContent=Math.ceil(cool/60)}
   else{btn.classList.remove('cooling');secs.style.display='none'}
+  var ds=document.getElementById('deskSpec');
+  if(ds){ds.classList.toggle('cooling',cool>0);
+   document.getElementById('deskSpecFill').style.width=(frac*100)+'%';
+   document.getElementById('deskSpecSecs').textContent=cool>0?Math.ceil(cool/60)+' שנ׳':'מוכן!'}
  },80);
 })();
 addEventListener('mousemove',function(e){
@@ -1490,7 +1483,7 @@ document.getElementById('startBtn').onclick=function(){
  kaplanActive=kaplanCoupon;kaplanCoupon=false;prosActive=prosCoupon;prosCoupon=false;
  document.getElementById('lobby').style.display='none';
  document.getElementById('hud').style.display='flex';document.getElementById('pauseBtn').style.display='flex';
- document.getElementById('ctl').style.display=IS_TOUCH?'block':'none';
+ document.getElementById('ctl').style.display=IS_TOUCH?'block':'none';document.getElementById('deskSpec').style.display=IS_TOUCH?'none':'flex';
  if(!renderer){
   renderer=new THREE.WebGLRenderer({antialias:true});
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
