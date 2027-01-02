@@ -94,7 +94,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798877400';
+</style></head><body><script>var GAME_VERSION='1798878300';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -265,7 +265,7 @@ var SPECIAL_LABEL={slam:'מיוחד: מפיל לרצפה',fence:'מיוחד: מ�
 document.getElementById('playBtn').onclick=function(){document.getElementById('splash').style.display='none';document.getElementById('lobby').style.display='flex'};
 
 /* ---------- 3D ---------- */
-var scene,camera,renderer,fighters=[],keys={},started=false,paused=false,t=0,crowd=[],crowdBuilt=false,camYaw=0,camPitch=0,camDist=7.6,over=false,camShake=0,ko=[0,0],koTimer=null,matchId=0,minis=[],notes=[],bombers=[],booms=[];
+var scene,camera,renderer,fighters=[],keys={},started=false,paused=false,t=0,crowd=[],crowdBuilt=false,camYaw=0,camPitch=0,camDist=7.6,arenaType=0,over=false,camShake=0,ko=[0,0],koTimer=null,matchId=0,minis=[],notes=[],bombers=[],booms=[];
 function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.75:r,metalness:.08})}
 function box(parent,w,h,d,c,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
 function cyl(parent,rt,rb,h,c,x,y,z){var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,14),mat(c));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
@@ -273,6 +273,21 @@ function sph(parent,r,c,x,y,z){var m=new THREE.Mesh(new THREE.SphereGeometry(r,2
 
 /* real-model crowd: clones of the embedded man/woman GLB, tinted clothes,
    no shadows and no mixers (cheap), bouncing + waving arms to cheer */
+function plenarySeats(){
+ var seats=[];
+ for(var row=0;row<4;row++){
+  var rx=9.6+row*1.95,rz=6.9+row*1.55,n=30+row*4;
+  for(var i=0;i<n;i++){
+   var a=(i/n)*Math.PI*2+row*.06;
+   if(Math.sin(a)>.42)continue; /* keep the camera side open */
+   var x=Math.cos(a)*rx,z=-1.2+Math.sin(a)*rz;
+   if(row>=2&&Math.sin(a)<-.82&&Math.abs(x)<2.6)continue; /* aisle to the presidium */
+   var arc=Math.hypot(rx*Math.sin(a),rz*Math.cos(a))*Math.PI*2/n;
+   seats.push({x:x,z:z,y:row*.55,a:a,row:row,w:arc});
+  }
+ }
+ return seats;
+}
 function buildCrowd(){
  if(crowdBuilt||!scene||(!glbMan&&!glbWoman))return;
  crowdBuilt=true;crowd=[];
@@ -280,16 +295,26 @@ function buildCrowd(){
  var skins=[0xf2c29b,0xe8b48c,0xd9a066,0xb97a4e,0x8d5a33,0xf6cfae];
  var hairs=[0x111827,0x451a03,0x78350f,0x9ca3af,0xd1d5db,0x000000];
  function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
- for(var row=0;row<4;row++)for(var i=0;i<18;i++){
-  var a=(i/18)*Math.PI*2+row*.17;
-  if(Math.sin(a)>.55)continue; /* keep the camera side clear */
+ var spots=[];
+ if(arenaType===0){
+  /* seated in the plenary chairs, sunk so the desk hides the legs */
+  plenarySeats().forEach(function(st,i){
+   if(i%2===0)spots.push({x:st.x+Math.cos(st.a)*.62,z:st.z+Math.sin(st.a)*.62,y:st.y-.58,amp:.05});
+  });
+ }else{
+  for(var row=0;row<4;row++)for(var i=0;i<18;i++){
+   var a=(i/18)*Math.PI*2+row*.17;
+   if(Math.sin(a)>.55)continue; /* keep the camera side clear */
+   var rad=10.6+row*1.65;
+   spots.push({x:Math.cos(a)*rad,z:Math.sin(a)*rad*.72-2,y:.15+row*.88,amp:null});
+  }
+ }
+ spots.forEach(function(sp){
   var female=Math.random()<.4;
   var src=female?(glbWoman||glbMan):(glbMan||glbWoman);
-  if(!src)continue;
-  var rad=10.6+row*1.65;
+  if(!src)return;
   var g=new THREE.Group();
-  var gx=Math.cos(a)*rad,gz=Math.sin(a)*rad*.72-2,gy=.15+row*.88;
-  g.position.set(gx,gy,gz);g.lookAt(0,gy,0);
+  g.position.set(sp.x,sp.y,sp.z);g.lookAt(0,sp.y,0);
   var inner=new THREE.Group();g.add(inner);
   var model=THREE.SkeletonUtils.clone(src.scene);
   var sc=(female?1.02:.96)+Math.random()*.14;
@@ -307,12 +332,122 @@ function buildCrowd(){
   inner.add(model);scene.add(g);
   crowd.push({g:g,inner:inner,armR:bones.UpperArm_R,armL:bones.UpperArm_L,
    foreR:bones.LowerArm_R,foreL:bones.LowerArm_L,
-   baseY:gy,ph:Math.random()*6.28,sp:2.4+Math.random()*2.2,amp:.1+Math.random()*.16});
+   baseY:sp.y,ph:Math.random()*6.28,sp:2.4+Math.random()*2.2,
+   amp:sp.amp!=null?sp.amp:.1+Math.random()*.16});
+ });
+}
+/* Knesset plenary around the arena (arena itself untouched):
+   tiered semicircle rows of brown wooden desks + leather chairs,
+   presidium table, Israeli flags, stone wall. Instanced = phone-cheap. */
+function canvasTex(w,h,draw){
+ var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+ draw(cv.getContext('2d'),w,h);
+ return new THREE.CanvasTexture(cv);
+}
+function buildPlenary(){
+ var woodTex=canvasTex(256,128,function(g,w,h){
+  g.fillStyle='#8a5a33';g.fillRect(0,0,w,h);
+  for(var i=0;i<70;i++){g.strokeStyle='rgba('+(90+Math.random()*60|0)+','+(52+Math.random()*34|0)+',22,.55)';
+   g.lineWidth=1+Math.random()*2.4;g.beginPath();
+   var y=Math.random()*h;g.moveTo(0,y);
+   g.bezierCurveTo(w*.3,y+Math.random()*6-3,w*.7,y+Math.random()*6-3,w,y);g.stroke()}
+ });
+ woodTex.wrapS=woodTex.wrapT=THREE.RepeatWrapping;
+ var stoneTex=canvasTex(512,256,function(g,w,h){
+  g.fillStyle='#d9c9a3';g.fillRect(0,0,w,h);
+  var bh=42,bw=104;
+  for(var r=0;r<h/bh;r++)for(var c=-1;c<w/bw+1;c++){
+   var x=c*bw+(r%2?bw/2:0),y=r*bh;
+   g.fillStyle='rgb('+(205+Math.random()*26|0)+','+(188+Math.random()*22|0)+','+(150+Math.random()*20|0)+')';
+   g.fillRect(x+2,y+2,bw-4,bh-4);
+   g.strokeStyle='rgba(120,100,70,.5)';g.lineWidth=2;g.strokeRect(x+2,y+2,bw-4,bh-4);
+  }
+  g.strokeStyle='rgba(110,92,64,.35)';g.lineWidth=3;
+  for(var i=0;i<9;i++){g.beginPath();var x0=Math.random()*w;
+   g.moveTo(x0,0);g.lineTo(x0+Math.random()*70-35,h);g.stroke()}
+ });
+ stoneTex.wrapS=stoneTex.wrapT=THREE.RepeatWrapping;stoneTex.repeat.set(3,1.4);
+ var flagTex=canvasTex(256,176,function(g,w,h){
+  g.fillStyle='#ffffff';g.fillRect(0,0,w,h);
+  g.fillStyle='#0038b8';g.fillRect(0,h*.13,w,h*.15);g.fillRect(0,h*.72,w,h*.15);
+  g.strokeStyle='#0038b8';g.lineWidth=7;var cx=w/2,cy=h/2,R=h*.21;
+  [0,Math.PI].forEach(function(off){g.beginPath();
+   for(var i=0;i<=3;i++){var a=off-Math.PI/2+i*Math.PI*2/3;
+    var px=cx+Math.cos(a)*R,py=cy+Math.sin(a)*R;
+    if(i===0)g.moveTo(px,py);else g.lineTo(px,py)}g.stroke()});
+ });
+ var wood=new THREE.MeshStandardMaterial({map:woodTex,roughness:.62,metalness:.05});
+ var woodDark=mat(0x5d3a1e,.7),leather=mat(0xa8622f,.58),carpet=mat(0x5f6b7a,.95),
+     plateM=mat(0xf3f4f6,.4),gold=mat(0xc9a227,.35);
+ /* carpet floor around the arena */
+ var cf=box(scene,46,.12,34,carpet,0,-.72,-3);cf.castShadow=false;cf.receiveShadow=true;
+ /* stone walls: back + angled sides */
+ var wallM=new THREE.MeshStandardMaterial({map:stoneTex,roughness:.9});
+ var bw2=box(scene,42,12.5,.6,wallM,0,5.4,-17.4);bw2.castShadow=false;bw2.receiveShadow=true;
+ [-1,1].forEach(function(sd){
+  var sw=box(scene,24,12.5,.6,wallM,sd*19.6,5.4,-7.5);
+  sw.rotation.y=sd*-1.08;sw.castShadow=false;sw.receiveShadow=true;
+  /* gallery balcony strip on the back wall */
+  var gal=box(scene,11,.28,1.5,woodDark,sd*12.5,7.6,-16.6);gal.castShadow=false;
+  var rail=box(scene,11,.75,.14,wood,sd*12.5,8.1,-15.95);rail.castShadow=false;
+ });
+ /* tiered semicircle rows: platform, desk, chair, nameplate (instanced) */
+ var seats=plenarySeats(),N=seats.length;
+ function inst(geo,material){
+  var m=new THREE.InstancedMesh(geo,material,N);
+  m.castShadow=false;m.receiveShadow=true;scene.add(m);return m;
  }
+ var iPlat=inst(new THREE.BoxGeometry(1,1,2.05),carpet),
+     iTop=inst(new THREE.BoxGeometry(1,.09,.66),wood),
+     iFront=inst(new THREE.BoxGeometry(1,.74,.09),wood),
+     iSeat=inst(new THREE.BoxGeometry(.64,.13,.58),leather),
+     iBack=inst(new THREE.BoxGeometry(.64,.8,.13),leather),
+     iLeg=inst(new THREE.BoxGeometry(.14,.46,.14),woodDark),
+     iPlate=inst(new THREE.BoxGeometry(.42,.26,.03),plateM);
+ var M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),
+     P=new THREE.Vector3(),S=new THREE.Vector3();
+ seats.forEach(function(st,i){
+  var yaw=Math.PI/2-st.a,ox=Math.cos(st.a),oz=Math.sin(st.a);
+  function put(mesh,radial,y,sx,sy,tilt){
+   E.set(tilt||0,yaw,0,'YXZ');Q.setFromEuler(E);
+   P.set(st.x+ox*radial,y,st.z+oz*radial);S.set(sx,sy,1);
+   M.compose(P,Q,S);mesh.setMatrixAt(i,M);
+  }
+  put(iPlat,.35,(st.y-.12)/2,st.w*1.02,Math.max(.1,st.y+.12));
+  put(iTop,0,st.y+.8,st.w*.97,1);
+  put(iFront,-.29,st.y+.42,st.w*.97,1);
+  put(iPlate,-.14,st.y+.97,1,1,-.55);
+  put(iSeat,.62,st.y+.5,1,1);
+  put(iBack,.94,st.y+.92,1,1,.14);
+  put(iLeg,.62,st.y+.23,1,1);
+ });
+ [iPlat,iTop,iFront,iSeat,iBack,iLeg,iPlate].forEach(function(m){m.instanceMatrix.needsUpdate=true});
+ /* presidium: raised curved table at the back, chairs, menorah disc */
+ var pod=box(scene,11,.7,3.4,carpet,0,.05,-14.6);pod.castShadow=false;pod.receiveShadow=true;
+ for(var k=-2;k<=2;k++){
+  var seg=box(scene,2.35,.95,.8,wood,k*2.28,1.05,-13.9+Math.abs(k)*.34);
+  seg.rotation.y=-k*.17;seg.castShadow=false;
+  var top=box(scene,2.45,.1,1,wood,k*2.28,1.58,-13.9+Math.abs(k)*.34);
+  top.rotation.y=-k*.17;top.castShadow=false;
+  if(Math.abs(k)<2){var ch=box(scene,.85,1.25,.16,leather,k*2.4,1.35,-15.1);ch.castShadow=false}
+ }
+ var disc=cyl(scene,.62,.62,.1,gold,0,3.4,-16.9);disc.rotation.x=Math.PI/2;disc.castShadow=false;
+ /* Israeli flags behind the presidium */
+ [-4.4,0,4.4].forEach(function(fx){
+  var pole=cyl(scene,.045,.045,6.4,0x9ca3af,fx,3.2,-16.3);pole.castShadow=false;
+  sph(scene,.11,gold,fx,6.5,-16.3).castShadow=false;
+  var fl=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.3,8,1),
+   new THREE.MeshStandardMaterial({map:flagTex,side:THREE.DoubleSide,roughness:.8}));
+  var pos=fl.geometry.attributes.position;
+  for(var vi=0;vi<pos.count;vi++)pos.setZ(vi,Math.sin(pos.getX(vi)*2.6)*.09);
+  fl.geometry.computeVertexNormals();
+  fl.position.set(fx+.98,5.65,-16.3);scene.add(fl);
+ });
 }
 function buildArena(type){
- scene.background=new THREE.Color([0x0b1e4b,0x050505,0x2a0a02][type]);
- scene.fog=new THREE.Fog(scene.background,18,46);
+ arenaType=type;
+ scene.background=new THREE.Color([0xd8c9a8,0x050505,0x2a0a02][type]);
+ scene.fog=new THREE.Fog(scene.background,type===0?26:18,type===0?64:46);
  scene.add(new THREE.AmbientLight(0xffffff,.55));
  [[-6,9,4],[6,9,4],[0,10,-5]].forEach(function(p){var s=new THREE.SpotLight(0xfff2cc,1.15,40,.6,.45);s.position.set(p[0],p[1],p[2]);s.castShadow=true;scene.add(s);scene.add(s.target)});
  var floor=box(scene,13,.5,9,[0x93c5fd,0x27272a,0x7c2d12][type],0,-.25,0);floor.receiveShadow=true;
@@ -325,16 +460,21 @@ function buildArena(type){
   [[0,-4.2,12.4,0],[0,4.2,12.4,0]].forEach(function(r){var m=cyl(scene,.035,.035,r[2],c,r[0],y,r[1]);m.rotation.z=Math.PI/2});
   [[-6.2,0],[6.2,0]].forEach(function(r){var m=cyl(scene,.035,.035,8.4,c,r[0],y,r[1]);m.rotation.x=Math.PI/2});
  });
- /* crowd stands + real-model crowd (built once the GLB is parsed) */
+ /* surroundings only — the arena itself above is unchanged.
+    Knesset arena: plenary hall; other arenas keep the old stands. */
  crowd=[];crowdBuilt=false;
- for(var tr=0;tr<4;tr++){
-  var stand=box(scene,26,.22,1.7,0x1e293b,0,.02+tr*.88,-9.6-tr*1.55);stand.castShadow=false;
-  var standL=box(scene,1.7,.22,15,0x1e293b,-11.8-tr*1.55,.02+tr*.88,-2);standL.castShadow=false;
-  var standR=box(scene,1.7,.22,15,0x1e293b,11.8+tr*1.55,.02+tr*.88,-2);standR.castShadow=false;
+ if(type===0){
+  buildPlenary();
+ }else{
+  for(var tr=0;tr<4;tr++){
+   var stand=box(scene,26,.22,1.7,0x1e293b,0,.02+tr*.88,-9.6-tr*1.55);stand.castShadow=false;
+   var standL=box(scene,1.7,.22,15,0x1e293b,-11.8-tr*1.55,.02+tr*.88,-2);standL.castShadow=false;
+   var standR=box(scene,1.7,.22,15,0x1e293b,11.8+tr*1.55,.02+tr*.88,-2);standR.castShadow=false;
+  }
+  /* backdrop pillars / flags */
+  for(var k=-2;k<=2;k++){box(scene,.5,7,.5,0x1e3a8a,k*4.4,3.5,-9.5);box(scene,1.5,.9,.06,k%2?0xf8fafc:0x2563eb,k*4.4,6.4,-9.2)}
  }
  buildCrowd();
- /* backdrop pillars / flags */
- for(var k=-2;k<=2;k++){box(scene,.5,7,.5,0x1e3a8a,k*4.4,3.5,-9.5);box(scene,1.5,.9,.06,k%2?0xf8fafc:0x2563eb,k*4.4,6.4,-9.2)}
 }
 
 function makeFighterFallback(m,x,flip){
