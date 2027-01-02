@@ -89,7 +89,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 @media (max-height:500px){#winText{gap:6px}#faceWrap{width:min(300px,58vh)}#winName{font-size:clamp(24px,7vmin,44px)}#winSub{font-size:clamp(16px,4.5vmin,30px)}}
 #winSub{font-size:clamp(20px,5vmin,44px);max-width:92vw;color:#fff;text-shadow:0 4px 0 #991b1b,0 10px 30px #000;text-align:center}
 #winName{font-size:clamp(30px,8.5vmin,72px);max-width:96vw;color:#facc15;text-shadow:0 5px 0 #991b1b,0 12px 36px #000;text-align:center}
-#loading{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#000;text-align:center;padding:20px;overflow:hidden;transition:opacity .9s ease}#loading.fadeOut{opacity:0;pointer-events:none}#loadVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}#loading::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:1}#loading>*:not(#loadVideo){position:relative;z-index:2;text-shadow:0 2px 12px #000}
+#loading{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#000;text-align:center;padding:20px;overflow:hidden;transition:opacity .9s ease}#loading.fadeOut{opacity:0;pointer-events:none}#loadVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}#loading::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:1}#loading>*:not(#loadVideo){position:relative;z-index:2;text-shadow:0 2px 12px #000}#loading.intro{cursor:pointer;touch-action:manipulation}#loading.intro::after{background:transparent}#loading.intro>*:not(#loadVideo){display:none!important}
 #loadBarWrap{width:min(520px,86vw);height:26px;background:#1c0a0a;border:3px solid #b45309;border-radius:999px;overflow:hidden}
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
@@ -120,7 +120,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #settingsClose{background:linear-gradient(#fde68a,#f59e0b);color:#431407;font-size:21px;padding:12px 42px;border-radius:999px;min-height:52px}
 @media (max-width:600px){#settingsCard{padding:12px}.setRow label{min-width:118px;font-size:17px}.key{height:46px}.qBtn{padding:9px 12px;font-size:16px}}
 #musicBtn{position:fixed;top:12px;left:12px;z-index:500;width:52px;height:52px;border-radius:50%;border:2px solid #facc15;background:#000b;color:#facc15;font-size:24px;font-weight:900;cursor:pointer;touch-action:manipulation}
-</style></head><body><script>var GAME_VERSION='1798918800';
+</style></head><body><script>var GAME_VERSION='1798922400';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -216,13 +216,26 @@ document.getElementById('couponBtn').onclick=function(){
 };
 
 /* ---- loading screen: enter the splash only when EVERY file is fully loaded ---- */
-var LOAD_TOTAL=44,loadCount=0,loadSeen={},loadStart=Date.now(),loadHidden=false;
+var LOAD_TOTAL=44,loadCount=0,loadSeen={},loadStart=Date.now(),loadHidden=false,loadIntro=false;
 function hideLoading(){if(loadHidden)return;loadHidden=true;var l=document.getElementById('loading');if(!l)return;l.classList.add('fadeOut');setTimeout(function(){l.style.display='none';var v=document.getElementById('loadVideo');if(v){try{v.pause()}catch(e){}}},950)}
+/* after every file loaded: play the intro video ONCE to the end, then fade to home. Tap/click skips it. */
+function startIntro(){if(loadHidden||loadIntro)return;loadIntro=true;var l=document.getElementById('loading'),v=document.getElementById('loadVideo');
+ if(!l||!v||!v.src){hideLoading();return}
+ l.classList.add('intro');v.loop=false;
+ var done=false,finish=function(){if(done)return;done=true;hideLoading()};
+ v.onended=finish;
+ l.onclick=finish;
+ l.ontouchstart=function(e){e.preventDefault();finish()};
+ try{v.currentTime=0}catch(e){}
+ var pr=null;try{pr=v.play()}catch(e){}
+ if(pr&&pr.catch)pr.catch(finish);
+ var dur=(isFinite(v.duration)&&v.duration>0)?v.duration:7.2;
+ setTimeout(finish,(dur+2)*1000)}
 function loadUpdate(){
  var c=document.getElementById('loadCount'),b=document.getElementById('loadBar');
  if(c)c.textContent='נטענו '+loadCount+' מתוך '+LOAD_TOTAL+' קבצים';
  if(b)b.style.width=Math.round(loadCount/LOAD_TOTAL*100)+'%';
- if(loadCount>=LOAD_TOTAL&&!loadHidden){var wait=Math.max(0,1800-(Date.now()-loadStart));setTimeout(hideLoading,wait)}}
+ if(loadCount>=LOAD_TOTAL&&!loadHidden&&!loadIntro){var wait=Math.max(0,1800-(Date.now()-loadStart));setTimeout(startIntro,wait)}}
 function loadMark(id){if(loadSeen[id])return;loadSeen[id]=1;loadCount++;loadUpdate()}
 function loadImg(url,id,tries){
  var im=new Image();
