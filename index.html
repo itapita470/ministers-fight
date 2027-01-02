@@ -1375,7 +1375,7 @@ addEventListener('keydown',function(e){
  if(e.key==='Escape')togglePause()
 });
 addEventListener('keyup',function(e){keys[keyName(e)]=false});
-function togglePause(){if(!started||over)return;paused=!paused;document.getElementById('pause').style.display=paused?'flex':'none';if(paused&&document.exitPointerLock)document.exitPointerLock()}
+function togglePause(){if(document.getElementById('pauseBtn').style.display==='none')return;paused=!paused;document.getElementById('pause').style.display=paused?'flex':'none';if(paused&&document.exitPointerLock)document.exitPointerLock()}
 document.getElementById('pauseBtn').onclick=togglePause;
 document.getElementById('resumeBtn').onclick=function(){paused=false;document.getElementById('pause').style.display='none'};
 document.getElementById('lobbyBtn').onclick=backToLobby;
