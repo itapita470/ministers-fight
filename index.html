@@ -79,9 +79,14 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #pause,#winText{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:9}
 #pause{background:#000c}#winText{pointer-events:none}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8;transition:opacity .45s}
-#faceWrap{position:relative;width:min(300px,62vw,52vh);display:none;transform:rotate(-6deg)}
-#loserFace{width:100%;display:block;border:6px solid #facc15;border-radius:18px;transform:scale(1.22,.74);filter:saturate(1.5) contrast(1.15);box-shadow:0 18px 50px #000}
-.bruise{position:absolute;border-radius:50%;pointer-events:none}
+#faceWrap{position:relative;width:min(340px,74vw,56vh);display:none;transform:rotate(-5deg)}
+#faceWrap.slam{animation:fbWobble .7s ease-out}
+@keyframes fbWobble{0%{transform:rotate(-5deg) scale(1.25)}35%{transform:rotate(-8deg) scale(.96)}60%{transform:rotate(-3deg) scale(1.04)}100%{transform:rotate(-5deg) scale(1)}}
+#loserCanvas{width:100%;display:block;border:7px solid #b45309;outline:3px solid #facc15;border-radius:22px;box-shadow:0 22px 60px #000;background:#1c0a0a}
+#loserStamp{position:absolute;left:50%;bottom:-7%;transform:translateX(-50%) rotate(-9deg);font-family:Impact,Arial Black,sans-serif;font-size:clamp(30px,9vmin,58px);letter-spacing:.14em;color:#dc2626;border:6px solid #dc2626;border-radius:10px;padding:0 .28em;background:rgba(255,255,255,.08);text-shadow:0 2px 0 #7f1d1d;box-shadow:inset 0 0 0 2px rgba(220,38,38,.55);opacity:.94;white-space:nowrap}
+#faceWrap.slam #loserStamp{animation:fbStamp .55s cubic-bezier(.2,2.2,.4,1) .25s backwards}
+@keyframes fbStamp{0%{transform:translateX(-50%) rotate(-22deg) scale(2.6);opacity:0}70%{transform:translateX(-50%) rotate(-7deg) scale(.92);opacity:1}100%{transform:translateX(-50%) rotate(-9deg) scale(1);opacity:.94}}
+@media (max-height:500px){#winText{gap:6px}#faceWrap{width:min(300px,58vh)}#winName{font-size:clamp(24px,7vmin,44px)}#winSub{font-size:clamp(16px,4.5vmin,30px)}}
 #winSub{font-size:clamp(20px,5vmin,44px);max-width:92vw;color:#fff;text-shadow:0 4px 0 #991b1b,0 10px 30px #000;text-align:center}
 #winName{font-size:clamp(30px,8.5vmin,72px);max-width:96vw;color:#facc15;text-shadow:0 5px 0 #991b1b,0 12px 36px #000;text-align:center}
 #loading{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 15%,#450a0a,#000 70%);text-align:center;padding:20px}
@@ -89,7 +94,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798876500';
+</style></head><body><script>var GAME_VERSION='1798877400';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -126,7 +131,7 @@ document.body.appendChild(d);});}}catch(e){}</script>
 </div>
 <div class="hud" id="hud"><div class="bar"><b id="n1"></b><span class="ko" id="ko1" title="נוקאוטים"></span><div class="shwrap"><div class="sh" id="sh1"></div></div><div class="hpwrap"><div class="hp" id="hp1"></div></div></div><div class="bar"><b id="n2"></b><span class="ko" id="ko2" title="נוקאוטים"></span><div class="shwrap"><div class="sh" id="sh2"></div></div><div class="hpwrap"><div class="hp" id="hp2"></div></div></div></div>
 <div id="flash"></div>
-<div id="winText"><div id="winName"></div><div id="faceWrap"><img id="loserFace" alt=""><div class="bruise" style="left:16%;top:26%;width:26%;height:22%;background:radial-gradient(circle,#7e22cecc,#dc262699 55%,transparent 72%)"></div><div class="bruise" style="right:12%;top:20%;width:22%;height:19%;background:radial-gradient(circle,#581c87cc,#7e22ce88 55%,transparent 72%)"></div><div class="bruise" style="left:38%;top:52%;width:24%;height:20%;background:radial-gradient(circle,#dc2626cc,#991b1b88 55%,transparent 72%)"></div><div class="bruise" style="left:8%;bottom:8%;width:30%;height:24%;background:radial-gradient(circle,#a21cafbb,#dc262677 55%,transparent 72%)"></div><div class="bruise" style="right:6%;bottom:16%;width:26%;height:21%;background:radial-gradient(circle,#7e22cebb,#581c8788 55%,transparent 72%)"></div><div style="position:absolute;left:22%;top:30%;font-size:44px;color:#1e1b4b;font-weight:900;transform:rotate(-12deg)">✕</div><div style="position:absolute;right:20%;top:26%;font-size:40px;color:#1e1b4b;font-weight:900;transform:rotate(14deg)">✕</div><div style="position:absolute;left:34%;top:6%;width:34%;height:9%;background:#fde68a;border:2px solid #b45309;border-radius:6px;transform:rotate(-18deg)"></div><div style="position:absolute;left:-8%;top:-14%;font-size:40px;color:#facc15;text-shadow:0 3px 8px #000">★</div><div style="position:absolute;right:-6%;top:-10%;font-size:32px;color:#facc15;text-shadow:0 3px 8px #000">★</div></div><div id="winSub"></div></div>
+<div id="winText"><div id="winName"></div><div id="faceWrap"><canvas id="loserCanvas" width="640" height="640"></canvas><div id="loserStamp">LOSER</div></div><div id="winSub"></div></div>
 <div id="singBubble" style="display:none;position:fixed;top:16%;left:50%;transform:translateX(-50%) rotate(-2deg);z-index:40;background:#fff;color:#be185d;font-weight:900;font-size:clamp(16px,4.5vmin,38px);padding:min(12px,2.5vmin) min(22px,5vmin);max-width:92vw;box-sizing:border-box;text-align:center;border-radius:999px;border:4px solid #ec4899;box-shadow:0 10px 30px #000a;pointer-events:none;direction:rtl">♪ לה לה לה לא יקרה לה לה לה אף פעם ♪</div>
 <div id="harediBubble" style="display:none;position:fixed;top:16%;left:50%;transform:translateX(-50%) rotate(-2deg);z-index:40;background:#111;color:#fff;font-weight:900;font-size:clamp(18px,5.5vmin,44px);padding:min(12px,2.5vmin) min(24px,5vmin);max-width:88vw;box-sizing:border-box;text-align:center;white-space:nowrap;border-radius:16px;border:4px solid #fff;box-shadow:0 10px 30px #000a;pointer-events:none;direction:rtl">נמות ולא נתגייס</div>
 <div id="pause"><h2 style="color:#facc15;font-size:40px;margin:0">השהייה</h2><button id="resumeBtn">המשך קרב</button><button id="lobbyBtn">חזרה ללובי</button></div>
@@ -833,6 +838,80 @@ function updateBombers(){
   m.armL.rotation.x=-sw*.85-.5;m.armR.rotation.x=sw*.85-.5;
  }
 }
+
+function drawFacebreaker(url){
+ var cv=document.getElementById('loserCanvas');if(!cv)return;
+ var ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+ ctx.clearRect(0,0,W,H);ctx.fillStyle='#2a0d0d';ctx.fillRect(0,0,W,H);
+ var img=new Image();img.crossOrigin='anonymous';
+ img.onload=function(){
+  // crop: focus on head (upper-center of portrait)
+  var sw=img.naturalWidth,sh=img.naturalHeight;
+  var cropW=Math.min(sw,sh*0.92),cropH=cropW;
+  var sx=(sw-cropW)/2,sy=Math.max(0,Math.min(sh-cropH,sh*0.02));
+  // mesh warp: squash, cheek bulge, twist, asymmetric droop, nose bulge
+  var N=36,cell=cropW/N;
+  function warp(u,v){
+   var cheek=Math.exp(-Math.pow(v-0.18,2)/0.16);
+   var forehead=Math.exp(-Math.pow(v+0.75,2)/0.20);
+   var chin=Math.exp(-Math.pow(v-0.85,2)/0.14);
+   var x=u*(1+0.30*cheek-0.10*forehead-0.16*chin);
+   x+=0.07*Math.sin(v*2.6);                 // twist
+   var dx=u,dy=v-0.08,d2=dx*dx+dy*dy;
+   var nose=0.16*Math.exp(-d2/0.10);        // nose/center bulge outward
+   x+=dx*nose;
+   var y=v*0.80;                            // vertical mash
+   y+=0.10*u*u;                             // sides pushed up, center sagging
+   y+=0.07*Math.max(0,u);                   // right side droops lower
+   y+=dy*nose*0.7;
+   y-=0.05*Math.exp(-Math.pow(v+0.45,2)/0.08); // brow compressed down
+   return [ (x*0.5+0.5)*W, (y*0.5+0.52)*H ];
+  }
+  // blurred backdrop fills corners left by the mash
+  ctx.save();ctx.filter='blur(18px) saturate(1.2) brightness(.55)';
+  ctx.drawImage(img,sx,sy,cropW,cropH,-30,-30,W+60,H+60);ctx.restore();
+  ctx.save();
+  ctx.filter='saturate(1.35) contrast(1.12) brightness(1.02)';
+  for(var j=0;j<N;j++)for(var i=0;i<N;i++){
+   var u0=i/N*2-1,u1=(i+1)/N*2-1,v0=j/N*2-1,v1=(j+1)/N*2-1;
+   var p00=warp(u0,v0),p10=warp(u1,v0),p01=warp(u0,v1),p11=warp(u1,v1);
+   var minX=Math.min(p00[0],p10[0],p01[0],p11[0]),maxX=Math.max(p00[0],p10[0],p01[0],p11[0]);
+   var minY=Math.min(p00[1],p10[1],p01[1],p11[1]),maxY=Math.max(p00[1],p10[1],p01[1],p11[1]);
+   // overlap tiles slightly to avoid seams
+   ctx.drawImage(img,sx+i*cell,sy+j*cell,cell,cell,minX-1.5,minY-1.5,(maxX-minX)+3,(maxY-minY)+3);
+  }
+  ctx.restore();
+  // bruises / swelling shading (multiply + soft light)
+  function bruise(x,y,r,c1,c2){
+   var g=ctx.createRadialGradient(x,y,r*0.1,x,y,r);
+   g.addColorStop(0,c1);g.addColorStop(0.55,c2);g.addColorStop(1,'rgba(0,0,0,0)');
+   ctx.globalCompositeOperation='multiply';ctx.fillStyle=g;
+   ctx.beginPath();ctx.ellipse(x,y,r,r*0.78,-0.4,0,Math.PI*2);ctx.fill();
+   ctx.globalCompositeOperation='source-over';
+  }
+  bruise(W*0.30,H*0.40,W*0.20,'rgba(88,28,135,0.85)','rgba(190,24,93,0.45)');
+  bruise(W*0.72,H*0.37,W*0.17,'rgba(76,29,149,0.80)','rgba(220,38,38,0.40)');
+  bruise(W*0.50,H*0.55,W*0.16,'rgba(153,27,27,0.75)','rgba(234,88,12,0.35)');
+  bruise(W*0.20,H*0.66,W*0.19,'rgba(112,26,117,0.70)','rgba(190,24,93,0.35)');
+  bruise(W*0.82,H*0.62,W*0.18,'rgba(88,28,135,0.72)','rgba(220,38,38,0.32)');
+  bruise(W*0.44,H*0.16,W*0.15,'rgba(120,53,15,0.55)','rgba(217,119,6,0.28)');
+  // swollen shiny highlights on cheeks/forehead
+  function shine(x,y,r){
+   var g=ctx.createRadialGradient(x,y,2,x,y,r);
+   g.addColorStop(0,'rgba(255,220,200,0.35)');g.addColorStop(1,'rgba(255,220,200,0)');
+   ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,r,r*0.6,-0.3,0,Math.PI*2);ctx.fill();
+  }
+  shine(W*0.24,H*0.52,W*0.17);shine(W*0.78,H*0.48,W*0.15);shine(W*0.52,H*0.20,W*0.20);
+  // vignette
+  var vg=ctx.createRadialGradient(W/2,H/2,W*0.32,W/2,H/2,W*0.75);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,0.55)');
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+ };
+ img.onerror=function(){
+  if(img.crossOrigin){img.crossOrigin=null;img.src=url;}
+ };
+ img.src=url;
+}
 function knockout(f,opp){
  if(over)return;
  over=true;opp.dead=true;opp.fly=null;opp.climb=null;opp.climbWait=0;opp.dizzy=0;
@@ -842,8 +921,8 @@ function knockout(f,opp){
  if(ko[scorer]>=3){
   document.getElementById('winName').textContent='!FACEBREAKER';
   document.getElementById('winSub').textContent=f._kahanaWin?'כהנא צדק':f.m.name+' ניצח סופית!';
-  document.getElementById('loserFace').src=opp.m.photo;
-  document.getElementById('faceWrap').style.display='block';
+  drawFacebreaker(opp.m.photo);
+  var fw=document.getElementById('faceWrap');fw.style.display='block';fw.classList.remove('slam');void fw.offsetWidth;fw.classList.add('slam');
   document.getElementById('winText').style.display='flex';sfx('win');sfx('crash');
   koTimer=setTimeout(function(){if(mid===matchId)backToLobby()},4200);
  }else{
