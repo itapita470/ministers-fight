@@ -94,7 +94,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798883593';
+</style></head><body><script>var GAME_VERSION='1798883713';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -169,7 +169,7 @@ var kaplanCoupon=false,kaplanActive=false,prosCoupon=false,prosActive=false; /* 
 document.getElementById('couponBtn').onclick=function(){
  var code=document.getElementById('couponCode').value.trim();
  var msg=document.getElementById('couponMsg');
- if(code==='קפלן'){kaplanCoupon=true;msg.textContent='הקוד הופעל! בקרב הבא מכה אחת של בן גביר נגד טיבי/עבאס/עודה מנצחת מיד';}
+ if(code==='קפלן'){kaplanCoupon=true;msg.textContent='הקוד הופעל! בקרב הבא מכה אחת של בן גביר נגד טיבי/עבאס/עודה מנצחת מיד (גם לשחקן 2, לא לבוט)';}
  else if(code==='פרוסקי'){prosCoupon=true;msg.textContent='הקוד הופעל! בקרב הבא מכה אחת של ליברמן נגד בן גביר/סמוטריץ׳/דרעי/גפני/גוטליב מנצחת מיד';}
  else{msg.textContent='קוד לא תקין';}
 };
@@ -448,8 +448,26 @@ function buildArena(type){
  arenaType=type;
  scene.background=new THREE.Color([0xd8c9a8,0x050505,0x2a0a02][type]);
  scene.fog=new THREE.Fog(scene.background,type===0?26:18,type===0?64:46);
- scene.add(new THREE.AmbientLight(0xffffff,.55));
- [[-6,9,4],[6,9,4],[0,10,-5]].forEach(function(p){var s=new THREE.SpotLight(0xfff2cc,1.15,40,.6,.45);s.position.set(p[0],p[1],p[2]);s.castShadow=true;scene.add(s);scene.add(s.target)});
+ scene.add(new THREE.AmbientLight(0xffffff,.78));
+ scene.add(new THREE.HemisphereLight(0xfff6e0,0x8a6a4a,.55)); /* warm hall fill from above/below */
+ [[-6,9,4],[6,9,4],[0,10,-5]].forEach(function(p){var s=new THREE.SpotLight(0xfff2cc,1.55,44,.62,.45);s.position.set(p[0],p[1],p[2]);s.castShadow=true;scene.add(s);scene.add(s.target)});
+ var fill=new THREE.DirectionalLight(0xffffff,.42);fill.position.set(0,8,14);scene.add(fill); /* front fill so faces/bodies read from the camera side */
+ /* visible ceiling light panels + warm point lights over the ring and the Knesset hall.
+    No shadow-casting extras, so phones stay smooth. */
+ var lampM=new THREE.MeshBasicMaterial({color:0xfff3c4}),lampBoxM=mat(0x374151,.6);
+ function lightPanel(x,y,z,w,ry,bright){
+  var g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;scene.add(g);
+  var housing=box(g,w,.16,1.15,lampBoxM,0,0,0);housing.castShadow=false;
+  var panel=box(g,w-.35,.07,.85,lampM,0,-.11,0);panel.castShadow=false;
+  [-w/2+.5,w/2-.5].forEach(function(rx){var rod=cyl(g,.035,.035,2.2,0x4b5563,rx,1.15,0);rod.castShadow=false});
+  var pl=new THREE.PointLight(0xffe9b8,bright||.7,30,1);pl.position.set(x,y-.5,z);scene.add(pl);
+ }
+ lightPanel(-3.4,9.3,0,4.4,0,.85);lightPanel(3.4,9.3,0,4.4,0,.85); /* over the arena */
+ if(type===0){
+  lightPanel(-9.5,9.9,-9,5,.55,.8);lightPanel(9.5,9.9,-9,5,-.55,.8); /* over the plenary rows */
+  lightPanel(0,10.3,-14.5,6,0,.9); /* over the presidium + flags */
+  lightPanel(-14,8.8,-2,4.4,Math.PI/2,.65);lightPanel(14,8.8,-2,4.4,Math.PI/2,.65); /* side rows */
+ }
  var floor=box(scene,13,.5,9,[0x93c5fd,0x27272a,0x7c2d12][type],0,-.25,0);floor.receiveShadow=true;
  box(scene,13.6,.35,9.6,0x991b1b,0,-.62,0);
  var ringTex=box(scene,4.4,.02,3.2,0x111827,0,.012,0);ringTex.receiveShadow=true;
@@ -1284,7 +1302,7 @@ function resolveHit(f,opp,type,spec,hookPunch){
    var d=spec?24+f.m.power:((type==='kick'?18:8)+f.m.power*(type==='kick'?.85:.55));
    if(document.getElementById('mode').value==='bot'&&f===fighters[1])d*=.62; /* weaker bot */
    var wasBlock=opp.block;
-   var kahanaHit=kaplanActive&&f.m.name==='איתמר בן גביר'&&['אחמד טיבי','מנסור עבאס','איימן עודה'].indexOf(opp.m.name)>=0;
+   var kahanaHit=kaplanActive&&!(document.getElementById('mode').value==='bot'&&f===fighters[1])&&f.m.name==='איתמר בן גביר'&&['אחמד טיבי','מנסור עבאס','איימן עודה'].indexOf(opp.m.name)>=0; /* Kaplan works for player 1 and human player 2, never for the bot */
    var kaplanHit=kahanaHit||(prosActive&&f.m.name==='אביגדור ליברמן'&&['איתמר בן גביר','בצלאל סמוטריץ׳','אריה דרעי','משה גפני','טלי גוטליב'].indexOf(opp.m.name)>=0);
    if(kaplanHit){d=9999;wasBlock=false;f._kaplanWin=true;if(kahanaHit)f._kahanaWin=true;kaplanActive=false;prosActive=false}
    if(wasBlock)d*=.25;
