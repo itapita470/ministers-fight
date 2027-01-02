@@ -120,7 +120,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #settingsClose{background:linear-gradient(#fde68a,#f59e0b);color:#431407;font-size:21px;padding:12px 42px;border-radius:999px;min-height:52px}
 @media (max-width:600px){#settingsCard{padding:12px}.setRow label{min-width:118px;font-size:17px}.key{height:46px}.qBtn{padding:9px 12px;font-size:16px}}
 #musicBtn{position:fixed;top:12px;left:12px;z-index:500;width:52px;height:52px;border-radius:50%;border:2px solid #facc15;background:#000b;color:#facc15;font-size:24px;font-weight:900;cursor:pointer;touch-action:manipulation}
-</style></head><body><script>var GAME_VERSION='1798944000';
+</style></head><body><script>var GAME_VERSION='1798947600';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -165,7 +165,17 @@ document.body.appendChild(d);});}}catch(e){}</script>
  <div class="cards" id="cards"></div>
  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
   <select id="arena"><option value="0">זירת הכנסת</option><option value="1">זירה שחורה</option><option value="2">זירת אש</option></select>
-  <select id="mode"><option value="bot">מול בוט</option><option value="2p">2 שחקנים</option></select>
+  <select id="mode"><option value="bot">מול בוט</option><option value="online">2 שחקנים אונליין</option><option value="2p">2 שחקנים על אותו מסך (רק למחשב)</option></select>
+ </div>
+ <div id="onlineBox" style="display:none;flex-direction:column;gap:8px;align-items:center;background:#1a0505;border:2px solid #b45309;border-radius:14px;padding:12px;max-width:92vw">
+  <div style="color:#fde68a;font-size:17px;text-align:center">אונליין: בחר את השר שלך (כחול), צור חדר ושלח את הקוד לחבר, או הצטרף עם קוד</div>
+  <button id="createRoomBtn" style="background:linear-gradient(#fde68a,#f59e0b);color:#431407;min-height:52px;padding:12px 28px;border-radius:999px">צור חדר</button>
+  <div id="roomCode" style="display:none;color:#facc15;font-size:34px;letter-spacing:4px"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+   <input id="joinCode" type="text" placeholder="קוד חדר" autocomplete="off" maxlength="6" style="background:#000;color:#fde68a;border:2px solid #b45309;border-radius:12px;padding:12px;font-size:18px;font-weight:900;text-align:center;min-height:52px;width:150px;text-transform:uppercase">
+   <button id="joinRoomBtn" style="background:linear-gradient(#fde68a,#f59e0b);color:#431407;min-height:52px;padding:12px 28px;border-radius:999px">הצטרף</button>
+  </div>
+  <div id="onlineStatus" style="color:#fecaca;font-size:16px;text-align:center;min-height:20px"></div>
  </div>
  <button id="startBtn">התחל קרב</button>
  <div style="color:#d6d3d1;font-size:14px;text-align:center">שחקן 1: A/D שמאל-ימין · W/S קדימה-אחורה · רווח קפיצה · F אגרוף · G בעיטה · R מכה מיוחדת · E/Shift חסימה<br>שחקן 2: חצים לכל הכיוונים · , אגרוף · . בעיטה · N מכה מיוחדת · / קפיצה · M חסימה · עכבר = מבט · ESC = השהייה</div>
@@ -1224,6 +1234,8 @@ function drawFacebreaker(url){
 }
 function knockout(f,opp){
  if(over)return;
+ if(typeof online!=='undefined'&&online.role==='guest'&&!online._koEvent)return;
+ if(typeof online!=='undefined'&&online.role==='host'&&online.conn){try{online.conn.send({t:'ko',w:f===fighters[0]?0:1,kahana:!!f._kahanaWin,kaplan:!!f._kaplanWin})}catch(e){}}
  over=true;opp.dead=true;opp.fly=null;opp.climb=null;opp.climbWait=0;opp.dizzy=0;
  clearMinis();clearNotes();
  var scorer=f===fighters[0]?0:1;if(f._kaplanWin)ko[scorer]=2;ko[scorer]++;updateHud();
@@ -1447,6 +1459,7 @@ function processPendingHits(){
   var h=f._hit;if(!h)return;h.t++;
   if(h.t<h.at)return;f._hit=null;
   if(h.mid!==matchId||!started||over||f.dead||h.opp.dead||f.stun>0||f.fly)return;
+  if(typeof online!=='undefined'&&online.role==='host'&&online.conn&&(h.kind==='minis'||h.kind==='sing'||h.kind==='bomb')){try{online.conn.send({t:'fx',kind:h.kind,owner:f===fighters[0]?0:1})}catch(e){}}
   if(h.kind==='minis')summonMinis(f,h.opp);
   else if(h.kind==='sing')singSpecial(f,h.opp);
   else if(h.kind==='bomb')summonBombers(f,h.opp);
@@ -1514,6 +1527,7 @@ function resolveHit(f,opp,type,spec,hookPunch,pkind,spinKick){
   }
 }
 function backToLobby(){
+ if(typeof online!=='undefined'&&online.conn&&started&&!online._leaving){try{online.conn.send({t:'leave'})}catch(e){}}
  clearMinis();clearNotes();
  matchId++;if(koTimer){clearTimeout(koTimer);koTimer=null}
  if(document.exitPointerLock)document.exitPointerLock();
@@ -1568,7 +1582,7 @@ document.querySelectorAll('.ctl .tbtn').forEach(function(b){
  var fg=document.getElementById('specRingFg'),secs=document.getElementById('specSecs'),btn=document.getElementById('btnSpecial');
  var C=2*Math.PI*46;fg.style.strokeDasharray=C;fg.style.strokeDashoffset=0;
  setInterval(function(){
-  var cool=(typeof fighters!=='undefined'&&fighters&&fighters[0])?fighters[0].specCool:0;
+  var lf=(typeof fighters!=='undefined'&&fighters)?fighters[(typeof online!=='undefined'&&online.role==='guest')?1:0]:null;var cool=lf?lf.specCool:0;
   var frac=cool>0?Math.max(0,1-cool/1200):1; /* specCool counts 1200 frames = 20s */
   fg.style.strokeDashoffset=C*(1-frac);
   if(cool>0){btn.classList.add('cooling');secs.style.display='flex';secs.textContent=Math.ceil(cool/60)}
@@ -1614,7 +1628,138 @@ addEventListener('wheel',function(e){if(!started)return;e.preventDefault();camDi
  document.addEventListener('gesturestart',function(e){if(started)e.preventDefault()},{passive:false});
 })();
 
-document.getElementById('startBtn').onclick=function(){
+/* ---- online 2 players (PeerJS, room code): host simulates, guest sends input ---- */
+var online={role:null,peer:null,conn:null,code:null,input:{},snap:null,frame:0,_leaving:false,_koEvent:false};
+function onlineStatus(m){var e=document.getElementById('onlineStatus');if(e)e.textContent=m}
+function loadPeer(cb){
+ if(window.Peer){cb();return}
+ onlineStatus('טוען חיבור אונליין...');
+ var urls=['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js',
+  'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
+ (function next(i){
+  if(i>=urls.length){onlineStatus('לא הצלחתי לטעון את החיבור, בדוק אינטרנט ונסה שוב');return}
+  var sc=document.createElement('script');sc.src=urls[i];
+  sc.onload=function(){if(window.Peer)cb();else next(i+1)};
+  sc.onerror=function(){next(i+1)};
+  document.head.appendChild(sc);
+ })(0);
+}
+function onlineData(d){
+ if(!d||!d.t)return;
+ if(d.t==='hello'&&online.role==='host'){
+  chosenBot=d.fighter;
+  try{online.conn.send({t:'start',host:chosen,guest:d.fighter,arena:+document.getElementById('arena').value})}catch(e){}
+  onlineStatus('החבר הצטרף! מתחיל קרב');
+  startGame();
+ }else if(d.t==='start'&&online.role==='guest'){
+  chosen=d.host;chosenBot=d.guest;
+  document.getElementById('arena').value=String(d.arena||0);
+  onlineStatus('מחובר! מתחיל קרב');
+  startGame();
+ }else if(d.t==='input'&&online.role==='host'){online.input=d}
+ else if(d.t==='state'&&online.role==='guest'){online.snap=d}
+ else if(d.t==='fx'&&online.role==='guest'&&started){
+  var ow=fighters[d.owner],op=fighters[1-d.owner];
+  if(ow&&op){if(d.kind==='minis')summonMinis(ow,op);else if(d.kind==='sing')singSpecial(ow,op);else if(d.kind==='bomb')summonBombers(ow,op)}
+ }else if(d.t==='ko'&&online.role==='guest'&&started){
+  var w=fighters[d.w],l=fighters[1-d.w];
+  if(w&&l){w._kahanaWin=!!d.kahana;w._kaplanWin=!!d.kaplan;online._koEvent=true;knockout(w,l);online._koEvent=false}
+ }else if(d.t==='leave'){
+  onlineStatus('החבר עזב את הקרב');
+  if(started){online._leaving=true;backToLobby();online._leaving=false}
+ }
+}
+function onlineSetupConn(c){
+ online.conn=c;
+ c.on('data',onlineData);
+ c.on('close',function(){onlineStatus('החיבור לחבר נותק')});
+ c.on('error',function(){onlineStatus('שגיאת חיבור לחבר')});
+}
+document.getElementById('mode').addEventListener('change',function(){
+ var on=this.value==='online';
+ document.getElementById('onlineBox').style.display=on?'flex':'none';
+ document.getElementById('startBtn').style.display=on?'none':'';
+});
+document.getElementById('createRoomBtn').onclick=function(){
+ loadPeer(function(){
+  var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789',code='';
+  for(var i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+  online.role='host';online.code=code;
+  if(online.peer)try{online.peer.destroy()}catch(e){}
+  online.peer=new Peer('ministers-fight-'+code);
+  onlineStatus('יוצר חדר...');
+  online.peer.on('open',function(){
+   var rc=document.getElementById('roomCode');rc.style.display='block';rc.textContent=code;
+   onlineStatus('הקוד שלך: '+code+' — שלח אותו לחבר ומחכה שיצטרף');
+  });
+  online.peer.on('connection',function(c){onlineSetupConn(c);onlineStatus('חבר מתחבר...')});
+  online.peer.on('error',function(e){onlineStatus('שגיאה ביצירת חדר, נסה שוב')});
+ });
+};
+document.getElementById('joinRoomBtn').onclick=function(){
+ var code=document.getElementById('joinCode').value.trim().toUpperCase();
+ if(code.length<4){onlineStatus('הכנס קוד חדר');return}
+ loadPeer(function(){
+  online.role='guest';online.code=code;
+  if(online.peer)try{online.peer.destroy()}catch(e){}
+  online.peer=new Peer();
+  onlineStatus('מתחבר לחדר '+code+'...');
+  online.peer.on('open',function(){
+   var c=online.peer.connect('ministers-fight-'+code,{reliable:true});
+   onlineSetupConn(c);
+   c.on('open',function(){try{c.send({t:'hello',fighter:chosen})}catch(e){}onlineStatus('מחובר, מחכה למארח...')});
+  });
+  online.peer.on('error',function(e){onlineStatus('לא נמצא חדר עם הקוד הזה, בדוק ונסה שוב')});
+ });
+};
+function guestSendInput(){
+ online.frame++;
+ if(online.frame%2||!online.conn)return;
+ var ix=(keys.d?1:0)-(keys.a?1:0)+joyX,iz=(keys.w?1:0)-(keys.s?1:0)+joyY;
+ var sy=Math.sin(camYaw),cy=Math.cos(camYaw);
+ var mx=cy*ix-sy*iz,mz=-sy*ix-cy*iz;
+ try{online.conn.send({t:'input',mx:mx,mz:mz,jump:!!(keys[' ']||keys.touch_jump),
+  punch:!!(keys.f||keys.touch_punch),kick:!!(keys.g||keys.touch_kick),
+  block:!!(keys.e||keys.shift||keys.touch_block),special:!!(keys.r||keys.touch_special)})}catch(e){}
+}
+function hostGuestControl(b,a){
+ var inp=online.input||{},saveYaw=camYaw;camYaw=0;
+ control(b,a,false,false,inp.jump,inp.punch,inp.kick,inp.block,false,false,inp.special,inp.mx||0,-(inp.mz||0));
+ camYaw=saveYaw;
+}
+function fighterSnap(f){
+ return{x:f.x,z:f.z||0,y:f.y||0,hp:f.hp,shield:f.shield,block:!!f.block,stun:f.stun||0,
+  dizzy:f.dizzy||0,dead:!!f.dead,atk:f.atk||0,atkDur:f.atkDur||16,atkType:f.atkType,
+  punchKind:f.punchKind,hookPunch:!!f.hookPunch,spinKick:!!f.spinKick,specCool:f.specCool||0,
+  walk:f.walk||0,moveX:f.moveX||0,moveZ:f.moveZ||0,faceY:f.faceY,fall:f.fall||0,
+  hitT:f.hitT||0,downT:f.downT||0,fly:f.fly||null,climb:f.climb||null,climbWait:f.climbWait||0,
+  recoilT:f.recoilT||0,recoilX:f.recoilX||0,recoilZ:f.recoilZ||0,recoilSide:f.recoilSide||0};
+}
+function hostSendState(){
+ online.frame++;
+ if(online.frame%3||!online.conn)return;
+ try{online.conn.send({t:'state',f:[fighterSnap(fighters[0]),fighterSnap(fighters[1])],ko:ko.slice()})}catch(e){}
+}
+function applySnapshot(){
+ var s=online.snap;if(!s||!s.f)return;
+ s.f.forEach(function(sf,i){
+  var f=fighters[i];if(!f)return;
+  f.x+=(sf.x-f.x)*.55;f.z=((f.z||0)+(sf.z-(f.z||0))*.55);f.y=sf.y;
+  f.hp=sf.hp;f.shield=sf.shield;f.block=sf.block;f.stun=sf.stun;f.dizzy=sf.dizzy;
+  if(!over)f.dead=sf.dead;
+  if(sf.atk>f.atk||sf.atkType!==f.atkType){f.atk=sf.atk;f.atkDur=sf.atkDur;f.atkType=sf.atkType;f.punchKind=sf.punchKind;f.hookPunch=sf.hookPunch;f.spinKick=sf.spinKick}
+  f.specCool=sf.specCool;f.walk=sf.walk;f.moveX=sf.moveX;f.moveZ=sf.moveZ;
+  if(sf.faceY!=null)f.faceY=sf.faceY;
+  f.fall=sf.fall;f.hitT=Math.max(f.hitT||0,sf.hitT);f.downT=sf.downT;
+  f.fly=sf.fly;f.climb=sf.climb;f.climbWait=sf.climbWait;
+  f.recoilT=sf.recoilT;f.recoilX=sf.recoilX;f.recoilZ=sf.recoilZ;f.recoilSide=sf.recoilSide;
+ });
+ if(s.ko&&!over){ko=s.ko.slice()}
+ updateHud();
+}
+
+function startGame(){
  kaplanActive=kaplanCoupon;kaplanCoupon=false;prosActive=prosCoupon;prosCoupon=false;
  document.getElementById('lobby').style.display='none';
  document.getElementById('hud').style.display='flex';document.getElementById('pauseBtn').style.display='flex';
@@ -1636,6 +1781,10 @@ document.getElementById('startBtn').onclick=function(){
  document.getElementById('n2').textContent=fighters[1].m.name;
  clearMinis();ko=[0,0];matchId++;if(koTimer){clearTimeout(koTimer);koTimer=null}updateHud();over=false;paused=false;
  if(!started){started=true;animate()}else started=true;
+}
+document.getElementById('startBtn').onclick=function(){
+ if(document.getElementById('mode').value==='online'){onlineStatus('צור חדר או הצטרף עם קוד כדי להתחיל אונליין');return}
+ startGame();
 };
 function control(f,opp,l,r,j,p,k,bl,fwd,back,sp2,ax,az){
  f.moveX=0;f.moveZ=0;f.moveSpeed=0;
@@ -1717,12 +1866,15 @@ function stepGame(){
   if(c.foreL)c.foreL.rotation.x=-.4-wave*.6;
  });
  var a=fighters[0],b=fighters[1],mode=document.getElementById('mode').value;
+ if(online.role==='guest'){guestSendInput();applySnapshot()}
+ else{
  control(a,b,keys.a||keys.touch_left,keys.d||keys.touch_right,keys[' ']||keys.touch_jump,
    keys.f||keys.touch_punch,keys.g||keys.touch_kick,keys.e||keys.shift||keys.touch_block,
    keys.w||keys.touch_fwd,keys.s||keys.touch_back,keys.r||keys.touch_special,joyX,joyY);
  if(mode==='2p'){
   control(b,a,keys.arrowleft,keys.arrowright,keys['/'],keys[',']||keys.numpad1,keys['.']||keys.numpad2,keys.m,keys.arrowup,keys.arrowdown,keys.n);
- }else if(!b.dead&&!over&&b.stun<=0&&!(b.dizzy>0)&&!b.fly&&b.downT<=0&&!b.climb&&!b.climbWait){
+ }else if(mode==='online'&&online.role==='host'){hostGuestControl(b,a)}
+ else if(!b.dead&&!over&&b.stun<=0&&!(b.dizzy>0)&&!b.fly&&b.downT<=0&&!b.climb&&!b.climbWait){
   var dx=a.x-b.x,dz=(a.z||0)-(b.z||0),dist=Math.hypot(dx,dz)||.01;
   /* smarter bot: blocks incoming, keeps spacing, strafes, retreats when hurt, punishes whiffs */
   if(b._think==null)b._think=0;b._think--;
@@ -1742,7 +1894,9 @@ function stepGame(){
   else if(a.atk>0&&dist>=2.2&&dist<3.2&&Math.random()<.02)attack(b,a,'kick');
   if(incoming&&Math.random()<.012&&b.y<=0){b.vy=.24;sfx('jump')}
  }
+ }
  processPendingHits(); /* contact-frame hits land before posing: no visual delay */
+ if(online.role==='host')hostSendState();
  fighters.forEach(function(f){
   if(f.stun>0)f.stun--;
    if(f.stepT>0){f.stepT--;f.x+=f.stepVx||0;f.z=(f.z||0)+(f.stepVz||0);f.walk+=.35}
