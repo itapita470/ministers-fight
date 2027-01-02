@@ -89,7 +89,7 @@ select{background:#1a0505;color:#fde68a;border:2px solid #b45309;border-radius:8
 #loadBar{height:100%;width:0%;background:linear-gradient(90deg,#dc2626,#f59e0b,#facc15);transition:width .3s}
 #loadCount{font-size:clamp(22px,5vw,34px);color:#fde68a}
 #loadMsg{font-family:Arial,sans-serif;font-size:16px;color:#fecaca;min-height:22px}
-</style></head><body><script>var GAME_VERSION='1798872000';
+</style></head><body><script>var GAME_VERSION='1798875600';
 try{if(localStorage.getItem('mf_seen_version')!==GAME_VERSION){
 localStorage.setItem('mf_seen_version',GAME_VERSION);
 addEventListener('DOMContentLoaded',function(){
@@ -1319,10 +1319,11 @@ function animate(){
   f.walking=walking;
   f.walkAmp=(f.walkAmp||0)+((walking||f.stepT>0?1:0)-(f.walkAmp||0))*.18; /* stride fades in/out, legs never freeze mid-step */
   var foeAng=Math.atan2(foe.x-f.x,(foe.z||0)-(f.z||0));
-  /* walk where you move: body turns to the move direction so the forward
-     walk cycle matches the travel direction (no sideways/backward sliding);
-     idle, blocking or attacking turns back to face the opponent */
-  var wantAng=walking?Math.atan2(mvx,mvz):foeAng;
+  /* always face the opponent: head/body stay toward the foe even when
+     walking backward or sideways; only the legs step in the move direction */
+  var wantAng=foeAng;
+  var _ml=Math.hypot(mvx,mvz);
+  f.walkDir=_ml>.1?(mvx*Math.sin(foeAng)+mvz*Math.cos(foeAng))/_ml:1; /* +1 toward foe, -1 backing away */
   if(f.faceY==null)f.faceY=foeAng;
   var dAng=wantAng-f.faceY;
   while(dAng>Math.PI)dAng-=Math.PI*2;while(dAng<-Math.PI)dAng+=Math.PI*2;
@@ -1348,7 +1349,7 @@ function animate(){
      if(f.actions[f.curAnim])f.actions[f.curAnim].fadeOut(.12);
      f.actions[want].reset().fadeIn(.12).play();f.curAnim=want}
    /* stride rate matched to ground speed so feet don't skate */
-   if(f.actions&&f.actions.Walk)f.actions.Walk.timeScale=Math.max(.8,Math.min(2,(f.stepT>0?5.4:(f.moveSpeed||0)*60)/3.2));
+   if(f.actions&&f.actions.Walk)f.actions.Walk.timeScale=Math.max(.8,Math.min(2,(f.stepT>0?5.4:(f.moveSpeed||0)*60)/3.2))*((f.walkDir!=null&&f.walkDir<-.25&&f.stepT<=0)?-1:1); /* backing away: legs step backward, body still faces foe */
    if(f.mixer)f.mixer.update(1/60);
    var B=f.bones||{};
    /* guard: fists up by the cheeks, elbows tucked; tiny bounce like a boxer */
@@ -1413,7 +1414,7 @@ function animate(){
   }else{
   /* fighting stance + limb animation */
   /* boxer guard: both fists up by the face; only the right arm punches */
-  var swF=Math.sin(f.walk)*f.walkAmp;
+  var swF=Math.sin(f.walk)*f.walkAmp*((f.walkDir!=null&&f.walkDir<-.25)?-1:1);
   f.armL.rotation.x=-.95+(f.block?-.25:Math.sin(t*7)*.05)-swF*.4;f.armL.rotation.z=.18;
   f.armL.userData.elbow.rotation.x=-2.05-(f.block?.25:0)+Math.abs(swF)*.25;
   f.armR.rotation.x=-.95-punch*.55+(f.block?-.25:0)+(punch===0?swF*.4:0);
